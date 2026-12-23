@@ -1958,14 +1958,23 @@ $("segNx").onclick=()=>{if(!SGV)return;const n=SGV.t-SGV.f+1,f=Math.min(SGV.N,SG
 function setPure(on){$("sura").classList.toggle("pure",on);$("sura").classList.toggle("learn",!on&&SGS.has(cur));$("learnB").hidden=true;const c=document.querySelector("#sura .cseg");if(c){if(on)document.querySelector("#sura .bar").appendChild(c);else document.querySelector("#sura .ptools").appendChild(c)}}
 $("learnB").onclick=()=>{LRN=cur;setPure(false);VBIGu=true;segEnter(cur);try{drawTrip()}catch(e){}};
 /* العرض الكبير: نص السورة بخط كبير يملأ الشاشة، مبني من بيانات سلّم التهجي (للقراءة وللعدسة) */
-async function segBuild(sid,af,at){const x=await loadLad(sid),W=330,H=66,G=16,LH=110,off=x.B?1:0,lines=[[]];let xr=W;
+async function segBuild(sid,af,at){const x=await loadLad(sid);
+ /* الجوال: كما هو. الشاشات العريضة: السطر بعرض المربع كله وحجم خط ثابت مريح، والمسافة بين السطور أقل، ويصغر الخط قليلًا حتى تتسع الآيات للشاشة */
+ const pgE=$("pg"),cw=pgE.clientWidth||330,z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--z"))||1;
+ if(cw<700)return segLay(x,sid,af,at,330,110);
+ const top=pgE.getBoundingClientRect().top,avail=Math.max(260,(innerHeight-(top>0&&top<innerHeight*.7?top:330*z))/z-24);let r;
+ for(const hs of [96,86,78,70,62,56,50,44]){const W=cw*66/hs;r=segLay(x,sid,af,at,W,96);if(r.Ht*cw/W<=avail)break}
+ return r.svg}
+function segLay(x,sid,af,at,W,LH){const H=66,G=16,off=x.B?1:0,lines=[[]];let xr=W;
  const add=(ww,html)=>{if(xr-ww<0&&lines[lines.length-1].length){lines.push([]);xr=W}xr-=ww;lines[lines.length-1].push([xr,ww,html]);xr-=G};
  for(let a=af-1;a+off<x.A.length&&a<at;a++){x.A[a+off].forEach((w,i)=>{const m=/viewBox="([-\d. ]+)"/.exec(w.s);if(!m)return;const[p,q,c,d]=m[1].split(" ").map(Number),ww=H*c/d,inner=w.s.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
    add(ww,(X,Y)=>`<g class="wd" data-k="${sid}:${a+1}:${i+1}" data-w="${ESC(w.w)}"><rect x="${X.toFixed(1)}" y="${(Y-H*.95).toFixed(1)}" width="${ww.toFixed(1)}" height="${(H*1.25).toFixed(1)}" fill="transparent"/><svg x="${X.toFixed(1)}" y="${(Y-H*.8).toFixed(1)}" width="${ww.toFixed(1)}" height="${H}" viewBox="${m[1]}" overflow="visible">${inner}</svg></g>`)});
   const r=20;add(2*r,(X,Y)=>`<g class="ay"><circle cx="${(X+r).toFixed(1)}" cy="${(Y-H*.3).toFixed(1)}" r="${r}" fill="#fbf6e6" stroke="#c9a227" stroke-width="2.5"/><text x="${(X+r).toFixed(1)}" y="${(Y-H*.3+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="#6b5a1e">${ar(a+1)}</text></g>`)}
  const out=[];lines.forEach((L,k)=>{if(!L.length)return;const minX=Math.min(...L.map(t=>t[0])),dx=minX/2,Y=LH*.85+k*LH;L.forEach(([X,ww,h])=>out.push(h(X-dx,Y)))});
  const Ht=LH*.85+(lines.length-1)*LH+LH*.35;
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Ht.toFixed(0)}" class="bigsv segsv" role="img" aria-label="سورة ${ESC(DATA.SN[sid-1][0])}، الآيات ${ar(af)} إلى ${ar(at)}">${out.join("")}</svg>`}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.toFixed(0)} ${Ht.toFixed(0)}" class="bigsv segsv" role="img" aria-label="سورة ${ESC(DATA.SN[sid-1][0])}، الآيات ${ar(af)} إلى ${ar(at)}">${out.join("")}</svg>`;
+ return W===330?svg:{svg,Ht}}
+{let rt=0,lw=innerWidth;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(innerWidth-lw)<40)return;lw=innerWidth;if(SGV&&NOW&&NOW.startsWith("sura")&&$("sura").classList.contains("learn"))segShow(SGV.sid,SGV.f,SGV.t,$("segT").textContent)},250)})}
 async function bigBuild(sid,af,at){if(af)return segBuild(sid,af,at);const x=await loadLad(sid),W=600,H=66,G=16,LH=104,off=x.B?1:0,out=[];let y=LH*.85,xr=W;
  const put=(w,k)=>{const m=/viewBox="([-\d. ]+)"/.exec(w.s);if(!m)return;const[a,b,c,d]=m[1].split(" ").map(Number),ww=H*c/d;
   if(xr-ww<0){xr=W;y+=LH}xr-=ww;const inner=w.s.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
@@ -2107,7 +2116,7 @@ go("home");
  #sura .spr{display:flex;justify-content:center;align-items:flex-start;gap:0}
  #sura .spr>#pg{margin:8px 0 0}
  #sura.learn .spr,#sura .spr:has(#pg.big){display:block}
- #sura #pg.big{max-width:780px;margin-left:auto!important;margin-right:auto!important}
+ #sura #pg.big{margin-left:6px!important;margin-right:6px!important}
  /* محطات السورة ونصوص شريط التعلّم */
  #sura .trow2 button{width:auto!important;min-width:64px}#sura .trow2 button span{font-size:17px!important}#sura .trow2 b{width:40px!important;height:40px!important;font-size:16px!important}
  #sura .tripS span{font-size:16px}#sura .tripS button{height:42px;font-size:16px;padding:0 18px}
