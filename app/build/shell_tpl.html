@@ -88,7 +88,7 @@ nav.tabs{position:relative;z-index:30;background:#0b6b4b!important;border-top:0!
   <div class="bar"><button class="ib" data-go="back" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h1 style="flex:1">التصفّح والبحث</h1><button class="ib" data-go="home" aria-label="الصفحة الرئيسة"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg></button></div>
   <div class="brow">
    <label class="bsel"><select id="bSu" aria-label="السورة"></select><span>السورة</span></label>
-   <label class="bsel"><select id="bJz" aria-label="الجزء"><option value="30">الجزء ٣٠ · عمّ</option><option value="29">الجزء ٢٩ · الملك</option><option value="all">القرآن كاملًا</option></select><span>الجزء</span></label>
+   <label class="bsel"><select id="bJz" aria-label="الجزء"><option value="30">الجزء ٣٠ · عمّ</option><option value="29">الجزء ٢٩ · تبارك</option><option value="all">القرآن كاملًا</option></select><span>الجزء</span></label>
    <label class="bsel"><select id="bPg" aria-label="الصفحة في مصحف التهجي"></select><span>الصفحة</span></label>
   </div>
   <label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6b60" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="aq" aria-label="بحث في نصوص الآيات" placeholder="بحث في نصوص الآيات" autocomplete="off"></label>
@@ -892,21 +892,22 @@ $("cont").onclick=()=>{const r=readPos();if(r.t==="lad"||(LADY.has(r.s)&&r.fresh
 
 /* السور */
 let filt="amma";
-const SNIMG=new Set([1,67,...Array.from({length:37},(_,i)=>78+i)]),SNI=(sid,cls)=>SNIMG.has(sid)?`<img class="sni ${cls||""}" src="img/sn/${sid}.png" alt="سورة ${DATA.SN[sid-1][0]}">`:"سورة "+DATA.SN[sid-1][0];
+const SNIMG=new Set([1,67,...Array.from({length:10},(_,i)=>68+i),...Array.from({length:37},(_,i)=>78+i)]),SNI=(sid,cls)=>SNIMG.has(sid)?`<img class="sni ${cls||""}" src="${sid>=68&&sid<=77?`img/sn29.svg#n${sid}`:`img/sn/${sid}.png`}" alt="سورة ${DATA.SN[sid-1][0]}">`:"سورة "+DATA.SN[sid-1][0];
 function AYC(n){return n===1?"آية واحدة":n===2?"آيتان":n<=10?ar(n)+" آيات":ar(n)+" آية"}
-function drawSuras(){fillBrowse();const jz=$("bJz").value;const ids=DATA.SN.map((s,i)=>i+1).filter(i=>jz==="30"?i>=78:jz==="29"?i===67:true);
+function drawSuras(){fillBrowse();const jz=$("bJz").value;const ids=DATA.SN.map((s,i)=>i+1).filter(i=>jz==="30"?i>=78:jz==="29"?(i>=67&&i<=77):true);
  $("slist").innerHTML=ids.map(i=>{const[nm,n]=DATA.SN[i-1],r=READY.has(i),st=!r?"soon":ST.seen[i]?"now":"no";
   return `<button class="srow" data-s="${i}" ${r?"":"aria-disabled=\"true\""}><span class="n">${ar(i)}</span><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:18px">${SNIMG.has(i)?SNI(i,"l"):nm}</b><span class="mut" style="font-size:13px">${AYC(n)}</span></span><span class="tag t-${st}">${{soon:"قريبًا",now:"قيد التعلّم",no:"لم تبدأ"}[st]}</span></button>`}).join("")}
 /* التصفّح: السورة، الجزء، صفحة مصحف التهجي المطبوع؛ والبحث في نصوص الآيات */
 const MPG={1:1,78:2,79:3,80:5,81:6,82:7,83:7,84:9,85:10,86:11,87:11,88:12,89:13,90:14,91:15,92:15,93:16,94:16,95:17,96:17,97:18,98:18,99:19,100:19,101:20,102:20,103:21,104:21,105:21,106:22,107:22,108:22,109:23,110:23,111:23,112:24,113:24,114:24};
+const pgSuras29=p=>Object.keys(PGS).map(Number).filter(s=>s>=67&&s<=77&&PGS[s].includes(p)).sort((a,b)=>a-b);
 const pgSuras=p=>{const st=Object.keys(MPG).map(Number).filter(s=>s!==1&&MPG[s]===p);if(st.length)return st;let last=78;for(const s of Object.keys(MPG).map(Number).filter(s=>s!==1).sort((a,b)=>a-b))if(MPG[s]<p)last=s;return[last]};
 let bFilled=false;
 function fillBrowse(){if(bFilled)return;bFilled=true;
  $("bSu").innerHTML='<option value="">اختر</option>'+[...READY].sort((a,b)=>a-b).map(i=>`<option value="${i}">${ar(i)}. ${DATA.SN[i-1][0]}</option>`).join("");
- $("bPg").innerHTML='<option value="">اختر</option>'+[562,563,564].map(p=>`<option value="${p}">صفحة ${ar(p)} · الملك</option>`).join("")+Array.from({length:23},(_,k)=>k+2).map(p=>`<option value="${p}">صفحة ${ar(p)} · ${pgSuras(p).map(s=>DATA.SN[s-1][0]).join("، ")}</option>`).join("")}
+ $("bPg").innerHTML='<option value="">اختر</option>'+Array.from({length:20},(_,k)=>562+k).map(p=>`<option value="${p}">صفحة ${ar(p)} · ${pgSuras29(p).map(s=>DATA.SN[s-1][0]).join("، ")}</option>`).join("")+Array.from({length:23},(_,k)=>k+2).map(p=>`<option value="${p}">صفحة ${ar(p)} · ${pgSuras(p).map(s=>DATA.SN[s-1][0]).join("، ")}</option>`).join("")}
 $("bSu").onchange=e=>{const v=+e.target.value;e.target.value="";if(v&&READY.has(v))openSura(v,"mushaf")};
 $("bJz").onchange=()=>drawSuras();
-$("bPg").onchange=e=>{const v=+e.target.value;e.target.value="";if(v>=562&&v<=564)openSura(67,"mushaf");else if(v)openSura(pgSuras(v)[0],"mushaf")};
+$("bPg").onchange=e=>{const v=+e.target.value;e.target.value="";if(v>=562&&v<=581)openSura(pgSuras29(v)[0],"mushaf",v);else if(v)openSura(pgSuras(v)[0],"mushaf")};
 const NRM=t=>t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ة/g,"ه");
 let AW=null,aqT=0,aqG=0;
 async function ayahSearch(){const q=NRM($("aq").value.trim()),box=$("aqR"),g=++aqG;if(q.length<2){box.hidden=true;box.innerHTML="";$("slist").hidden=false;return}

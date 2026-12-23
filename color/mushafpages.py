@@ -10,6 +10,7 @@ LAY = '/home/claude/layout/QPC2/page-{:03d}.json'
 q = json.load(open('/home/claude/q/package/dist/quran.json'))
 SIZE = 44; LH = SIZE * 2.05; SPACE = 0.24 * SIZE; MW = SIZE * 1.1
 SNIMG = {1} | set(range(78, 115))
+UNAMES = {67:'سُورَةُ ٱلۡمُلۡكِ',68:'سُورَةُ ٱلۡقَلَمِ',69:'سُورَةُ ٱلۡحَآقَّةِ',70:'سُورَةُ ٱلۡمَعَارِجِ',71:'سُورَةُ نُوحٍ',72:'سُورَةُ ٱلۡجِنِّ',73:'سُورَةُ ٱلۡمُزَّمِّلِ',74:'سُورَةُ ٱلۡمُدَّثِّرِ',75:'سُورَةُ ٱلۡقِيَٰمَةِ',76:'سُورَةُ ٱلۡإِنسَانِ',77:'سُورَةُ ٱلۡمُرۡسَلَاتِ'}
 NAMES = {s['id']: s['name'] for s in q}
 DIG = re.compile('[\u0660-\u0669]+$')
 WAQF = re.compile('[\u06d6-\u06dc\u06de\u06e9]+')
@@ -109,7 +110,7 @@ def draw_header(out, sid, y, width):
         ih = h * 0.8; iw = ih * 298 / 96
         out.append(f'<image href="img/sn/{sid}.png" x="{(width-iw)/2:.1f}" y="{top + (h-ih)/2:.1f}" width="{iw:.1f}" height="{ih:.1f}"/>')
     else:
-        g, adv = shape('سُورَةُ ' + NAMES[sid]); s = SIZE * 1.0 / UPEM; tw = adv * s
+        g, adv = shape(UNAMES.get(sid, 'سُورَةُ ' + NAMES[sid])); s = SIZE * 1.0 / UPEM; tw = adv * s
         for n, gx, gy, k, _p, _a in g:
             out.append(f'<use href="#{gpath(n)}" transform="translate({(width-tw)/2 + gx*s:.1f},{y - SIZE*0.12 - gy*s:.1f}) scale({s:.4f},{-s:.4f})" fill="#231f20"/>')
     out.append('</g>')
