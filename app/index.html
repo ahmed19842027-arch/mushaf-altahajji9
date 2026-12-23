@@ -31,6 +31,7 @@ nav.tabs button[aria-current=page]{color:var(--g);font-weight:800}
 nav.tabs{position:relative;z-index:30;background:#0b6b4b!important;border-top:0!important;border-radius:18px 18px 0 0}nav.tabs button{color:#cfe6d6!important}nav.tabs button[aria-current=page]{color:#fff!important}nav.tabs button[aria-current=page] svg{stroke:#f2c94c}nav.tabs button[aria-current=page]::after{content:"";width:18px;height:3px;border-radius:2px;background:#f2c94c;margin-top:1px}nav.tabs #trN.on{color:#fff!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#044f28">
 <link rel="apple-touch-icon" href="img/icon-192.png">
@@ -307,7 +308,7 @@ body.tron .pgnav{display:none!important}body.touring #lensAct,body.touring .trip
   </div>
   <div class="pgbar" id="pgbar"><button class="ib pgb" id="pgPv" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="pgN"></span><button class="ib pgb" id="pgNx" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <div class="segbar" id="segBar" hidden><button class="ib pgb" id="segPv" aria-label="الآيات السابقة"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span class="segm"><span class="segr"><label>من<select id="segF" aria-label="من الآية"></select></label><label>إلى<select id="segE" aria-label="إلى الآية"></select></label></span><small id="segT" hidden></small></span><button class="ib pgb" id="segNx" aria-label="الآيات التالية"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
-  <div class="page" id="pg"><p class="mut" style="text-align:center">جارٍ تحميل السورة…</p></div>
+  <div class="spr" id="spr"><div class="page" id="pg"><p class="mut" style="text-align:center">جارٍ تحميل السورة…</p></div><div class="pgF" id="pgF" hidden role="button" tabindex="0" aria-label="الصفحة المقابلة"></div></div>
   
   <div style="flex:1"></div>
   <div class="pgnav" role="navigation" aria-label="التنقل بين السور"><button id="prevS"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="prevSt">السابقة</span></button><button id="nextS"><span id="nextSt">التالية</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -1989,10 +1990,30 @@ function pgInit(sid,startPage){if(VBIG)return;const sv=$("pg").querySelector("sv
 function pgShow(i,dir){if(!PG)return;const{sv,gs,bx,W,H}=PG;PG.i=i;const b=bx[i];
  gs.forEach((g,k)=>g.style.display=k===i?"":"none");sv.setAttribute("viewBox",`0 ${b.y} ${W} ${H}`);
  const p=b.p,can=pgTo(p+1),cap=pgTo(p-1);$("pgN").textContent=`صفحة ${ar(p>=582?p-580:p)}`;$("pgNx").disabled=!can;$("pgPv").disabled=!cap;
- if(dir){const c=$("pg");c.classList.remove("flipL","flipR");void c.offsetWidth;c.classList.add(dir>0?"flipL":"flipR")}}
+ if(dir){const c=$("pg");c.classList.remove("flipL","flipR");void c.offsetWidth;c.classList.add(dir>0?"flipL":"flipR")}
+ pgSpread()}
+/* صفحتان متقابلتان على الشاشات الكبيرة: الصفحة الفردية يمينًا والزوجية يسارًا كما في المصحف المطبوع */
+const SPRQ=matchMedia("(min-width:1280px) and (min-height:600px)");
+const pgImgOf=p=>p>=582&&p<=604?`pg/${p-580}.webp`:null;
+function pgSpread(){const F=$("pgF");if(!F)return;F.hidden=true;F.innerHTML="";$("pg").style.order="";F.style.order="";
+ if(!PG||!SPRQ.matches||VBIG||$("sura").classList.contains("learn"))return;
+ const p=PG.bx[PG.i].p,q=p%2?p+1:p-1,k=PG.bx.findIndex(b=>b.p===q);
+ if(k>=0){const{sv,gs,W,H}=PG,b=PG.bx[k],c=sv.cloneNode(false);c.setAttribute("viewBox",`0 ${b.y} ${W} ${H}`);c.style.overflow="hidden";c.removeAttribute("id");
+  [...sv.children].forEach(n=>{if(n.classList&&n.classList.contains("pgx")){if(n===gs[k]){const g=n.cloneNode(true);g.style.display="";c.appendChild(g)}}else c.appendChild(n.cloneNode(true))});F.appendChild(c)}
+ else{const u=pgImgOf(q);if(!u||!pgTo(q))return;F.innerHTML=`<img src="${u}" alt="">`}
+ F.dataset.d=q>p?1:-1;F.setAttribute("aria-label",`الصفحة ${ar(q>=582?q-580:q)}، اضغط لتنتقل إليها`);
+ if(p%2){$("pg").style.order="0";F.style.order="1"}else{$("pg").style.order="1";F.style.order="0"}
+ F.hidden=false}
+function pgFgo(){const F=$("pgF");if(F.hidden||!PG)return;const d=+F.dataset.d;const p=PG.bx[PG.i].p,q=p+d,t=pgTo(q);if(!t)return;if(t.k!=null){pgShow(t.k,0);return}openSura(t.s,"mushaf",q)}
+$("pgF").addEventListener("click",pgFgo);$("pgF").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pgFgo()}});
+SPRQ.addEventListener&&SPRQ.addEventListener("change",()=>pgSpread());
 function pgTo(p){if(!PG)return null;const k=PG.bx.findIndex(b=>b.p===p);if(k>=0)return{k};const RL=[...READY].filter(s=>PGS[s]&&PGS[s].includes(p)).sort((a,b)=>a-b);if(!RL.length)return null;return{s:p>PG.bx[PG.i].p?RL[0]:RL[RL.length-1],p}}
-function pgGo(d){if(!PG)return;const t=pgTo(PG.bx[PG.i].p+d);if(!t)return;if(t.k!=null){pgShow(t.k,d);return}openSura(t.s,"mushaf",t.p).then(()=>{const c=$("pg");c.classList.remove("flipL","flipR");void c.offsetWidth;c.classList.add(d>0?"flipL":"flipR")})}
+function pgGo(d){if(!PG)return;const p0=PG.bx[PG.i].p;let t=null;
+ if(!$("pgF").hidden){const o=p0%2?p0:p0-1;t=d>0?(pgTo(o+2)||pgTo(o+3)):(pgTo(o-1)||pgTo(o-2))}else t=pgTo(p0+d);if(!t)return;if(t.k!=null){pgShow(t.k,d);return}openSura(t.s,"mushaf",t.p).then(()=>{const c=$("pg");c.classList.remove("flipL","flipR");void c.offsetWidth;c.classList.add(d>0?"flipL":"flipR")})}
 $("pgNx").onclick=()=>pgGo(1);$("pgPv").onclick=()=>pgGo(-1);
+document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
+ if(e.key==="Escape"){const open=[...document.querySelectorAll(".sheet2:not([hidden]),.sheet:not([hidden]),#pop:not([hidden])")].filter(x=>x.offsetParent!==null||getComputedStyle(x).position==="fixed");if(open.length){e.preventDefault();history.back()}return}
+ if(NOW&&NOW.startsWith("sura")&&PG&&!$("sura").classList.contains("learn")){if(e.key==="ArrowLeft"){e.preventDefault();pgGo(1)}else if(e.key==="ArrowRight"){e.preventDefault();pgGo(-1)}}});
 {let x0=null,y0=0,t0=0;$("pg").addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
  $("pg").addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<800){pgGo(dx>0?1:-1)}},{passive:true})}
 function pgFollow(g){if(!PG||!g)return;const k=PG.gs.indexOf(g.closest(".pgx"));if(k>=0&&k!==PG.i)pgShow(k,k>PG.i?1:-1)}
@@ -2052,5 +2073,56 @@ window.app={tab:t=>go(t==="train"?"path":t==="mushaf"?"suras":t),openSura:k=>ope
 go("home");
 }
 </script>
+
+<style id="resp">
+/* ===== شاشات أعرض: الآيباد والكمبيوتر (الجوال لا يتغير) ===== */
+@media (min-width:768px){
+ .wrap{max-width:760px;padding:0 24px}
+ #home .wrap,#suras .wrap,#dicts .wrap,#tjd .wrap,#rsd .wrap,#sura>.wrap{max-width:1100px}
+ #tjB,#rsB{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;align-items:start}
+ #tjB>:not(.tjc),#rsB>:not(.tjc),#tjB>.tjc:first-child:not(:has(~.tjc)),#rsB>.tjc:first-child:not(:has(~.tjc)){grid-column:1/-1}
+ #tjB>.tjc,#rsB>.tjc{height:100%}
+ #dicts .wrap{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px!important}#dicts .wrap>.bar{grid-column:1/-1}
+ #dicts .door{min-height:190px}
+ #slist{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}#slist>:not(.srow){grid-column:1/-1}
+ .tjg{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+ .sheet2,#lad .sheet,.sheet,#gsh{justify-content:center!important;align-items:center;padding:24px}
+ .sheet2 .shc,#lad .shc,.sheet .shc{border-radius:22px!important;max-height:86vh;max-width:640px;box-shadow:0 20px 60px #0000003d}
+ .pop{bottom:24px}
+}
+@media (min-width:1024px) and (min-height:560px){
+ body{flex-direction:row}
+ nav.tabs{order:-1;width:216px;flex:none;display:flex!important;flex-direction:column;gap:4px;padding:18px 12px!important;border-radius:0!important;overflow-y:auto}
+ nav.tabs::before{content:"مصحف التهجي";color:#fff;font-weight:800;font-size:22px;padding:6px 10px 18px;border-bottom:1px solid #ffffff2e;margin-bottom:10px}
+ nav.tabs button{flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;min-height:50px!important;padding:0 14px!important;border-radius:14px;font-size:16px!important}
+ nav.tabs button:hover{background:#ffffff14}
+ nav.tabs button[aria-current=page]{background:#ffffff1f}
+ nav.tabs button[aria-current=page]::after{display:none}
+ nav.tabs button svg{width:22px!important;height:22px!important}
+ #sura .pgnav{bottom:8px}
+ body>.scr{right:216px!important;left:0!important;width:auto}
+ #tjB,#rsB{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #slist{grid-template-columns:repeat(3,minmax(0,1fr))}
+ /* الصفحة الرئيسة في عمودين */
+ #home{flex-direction:row!important;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0 28px;padding:8px 24px 24px}
+ #home>.hero,#home>.wrap{flex:1 1 440px;max-width:540px!important;margin:0}
+ #home>.wrap{padding-top:86px!important}
+ /* المصحف: الصفحة بارتفاع الشاشة */
+ #sura:not(.learn) #pg svg{height:calc(100vh - 236px);width:auto;max-width:100%;display:block;margin:0 auto}
+ #sura .spr{display:flex;justify-content:center;align-items:flex-start;gap:0}
+ #sura .spr>#pg{margin:8px 0 0}
+ /* شاشة التعلّم: البطاقة لوحة جانبية بجانب السلّم */
+ #lad .sheet{align-items:flex-end!important;justify-content:stretch!important;padding:0!important;pointer-events:none}
+ #lad .sheet .shb{background:transparent!important;pointer-events:none}
+ #lad .sheet .shc{pointer-events:auto;height:100%;max-height:100vh!important;width:420px;max-width:420px;margin:0!important;border-radius:0!important;border-inline-start:1px solid var(--line)}
+ #lad:has(.sheet:not([hidden])) .wrap{margin-left:460px;margin-right:auto}
+}
+@media (min-width:1280px) and (min-height:600px){
+ .pgF{display:block;margin:8px 0 0;cursor:pointer;background:#fff;position:relative}
+ .pgF img,.pgF svg{display:block;height:calc(100vh - 236px);width:auto}
+ .pgF:hover{outline:2px solid #c9a227}
+}
+.pgF[hidden]{display:none!important}
+</style>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body>
 </html>
