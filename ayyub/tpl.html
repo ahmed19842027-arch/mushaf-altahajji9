@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سورة الناس بصوت الشيخ محمد أيوب — مقطعًا مقطعًا</title>
+<style>
+:root{--ink:#1d1b16;--mut:#6b675c;--bg:#faf7f0;--card:#fff;--line:#e4ddcc;--acc:#0b6b4b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+header{padding:14px 16px 8px}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13.5px;line-height:1.6}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;color:var(--ink)}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tabs button .ok{font-size:11px;opacity:.8}
+main{padding:0 12px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+#lad{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:flex-start;direction:rtl}
+.word{display:flex;gap:3px;direction:rtl}
+.tile{border:2px solid transparent;border-radius:10px;padding:4px 3px 2px;background:#f6f3ea;display:flex;flex-direction:column;align-items:center;min-width:34px;cursor:pointer}
+.tile svg{height:62px;width:auto;display:block}
+.gr{display:flex;direction:rtl;align-items:flex-end}
+.lbl{font-family:'Amiri','Traditional Arabic','Noto Naskh Arabic',serif;font-size:30px;line-height:62px;padding:0 6px;color:#1d1b16}
+#ref .tile{cursor:default;background:#faf8f2}#ref .tile svg{height:44px}
+#modes{padding-bottom:0}
+.tile .d{font-size:10.5px;color:var(--mut);direction:ltr}
+.tile.sel{border-color:var(--acc);background:#e7f3ee}
+.tile.play{background:#fff3c4}
+.tile.good{box-shadow:inset 0 -4px 0 #2e9d5b}
+.tile.bad{box-shadow:inset 0 -4px 0 #d23b2b}
+canvas{width:100%;height:84px;display:block;border-radius:8px;background:#fbfaf6;touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font:inherit;font-size:14.5px;color:var(--ink)}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.g{color:#1f7a45;border-color:#9fd3b3}
+.btn.r{color:#b3261e;border-color:#f0b4ad}
+.lab{font-size:13px;color:var(--mut);margin:12px 0 4px}
+.adj{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 8px;align-items:center;font-size:14px}
+.adj .t{direction:ltr;text-align:center;font-variant-numeric:tabular-nums;color:var(--mut)}
+.adj button{min-width:46px}
+.info{font-size:14px;line-height:1.7}
+.info b{font-weight:600}
+.k{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
+#gapv{direction:ltr;display:inline-block;min-width:34px;text-align:center}
+textarea{width:100%;height:80px;font-family:ui-monospace,monospace;font-size:12px;direction:ltr;border:1px solid var(--line);border-radius:8px;padding:8px}
+.load{padding:30px;text-align:center;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);line-height:1.6;margin-top:8px}
+__CSS__
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">__DEFS__</svg>
+<header>
+  <h1>سورة الناس — الشيخ محمد أيوب</h1>
+  <div class="sub">الصوت على ألوان المصحف، مع ثلاث قواعد: الساكن المفصول يلتحق بما قبله، وهمزة الوصل المفصولة بما بعدها، وكلمة الوقف آخر الآية صوت واحد. ولفظ الجلالة صوت واحد. اضغط أي مقطع لتسمعه.</div>
+</header>
+<nav class="tabs" id="modes" hidden></nav>
+<nav class="tabs" id="tabs"></nav>
+<main>
+  <div class="card" id="refCard"><div class="lab" style="margin-top:0">الآية بألوان المصحف (للمرجع)</div><div id="ref"></div></div>
+  <div class="card"><div id="lad"></div></div>
+  <div class="card">
+    <canvas id="wave"></canvas>
+    <div class="row">
+      <button class="btn pri" id="bSpell">🔊 تهجَّ الآية بصوت الشيخ</button>
+      <button class="btn" id="bAyah">🔊 الآية متصلة</button>
+      <button class="btn" id="bStop">⏹ إيقاف</button>
+    </div>
+    <div class="row" style="align-items:center;font-size:14px;color:var(--mut)">
+      الوقفة بين المقاطع:
+      <button class="btn" id="gm">−</button><span id="gapv">0.6</span>ث<button class="btn" id="gp">+</button>
+    </div>
+    <div class="row" style="align-items:center;font-size:14px;color:var(--mut)">
+      قصّ آخر كل مقطع حتى لا يدخل على ما بعده (المقطع القصير لا يُقصّ منه أكثر من ثلثه):
+      <button class="btn" id="tm">−</button><span id="trv" style="direction:ltr;min-width:40px;text-align:center"></span>ث<button class="btn" id="tp">+</button>
+    </div>
+  </div>
+  <div class="card" id="selCard">
+    <div class="info" id="selInfo"></div>
+    <div class="row">
+      <button class="btn pri" id="bBox">🔊 المقطع</button>
+      <button class="btn" id="bPrev">🔊 مع الذي قبله</button>
+      <button class="btn" id="bNext">🔊 مع الذي بعده</button>
+      <button class="btn" id="bWord">🔊 الكلمة</button>
+    </div>
+    <div class="lab">حرّك الحدود (كل ضغطة = ٢٠ جزءًا من الألف من الثانية)</div>
+    <div class="adj">
+      <span>بداية المقطع</span><span class="t" id="tS"></span>
+      <button class="btn" data-adj="s,-1">أبكر</button><button class="btn" data-adj="s,1">أتأخر</button>
+      <span>نهاية المقطع</span><span class="t" id="tE"></span>
+      <button class="btn" data-adj="e,-1">أبكر</button><button class="btn" data-adj="e,1">أتأخر</button>
+    </div>
+    <div class="note">تحريك البداية يحرّك نهاية المقطع الذي قبله معها، لأنهما حدّ واحد.</div>
+    <div class="row">
+      <button class="btn g" id="bGood">✓ مضبوط</button>
+      <button class="btn r" id="bBad">✗ فيه مشكلة</button>
+      <button class="btn" id="bReset">رجّع الآلي</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="info"><b>أرسل لي تعديلاتك:</b> الزر ينسخ السورة كاملة (البسملة وكل الآيات) في رمز واحد. الصقه في المحادثة.</div>
+    <div class="row"><button class="btn pri" id="bCopy">انسخ رمز السورة كاملة</button><span id="cpMsg" style="align-self:center;color:var(--mut);font-size:13px"></span></div>
+    <textarea id="code" readonly hidden></textarea>
+  </div>
+</main>
+<script>
+const DATA=__DATA__;
+const KN={short:'حركة قصيرة',long:'مد',sakin:'ساكن','shamsi+':'لام شمسية','qamari+':'لام قمرية',shadda:'شدة',wasl:'همزة وصل',marbuta:'تاء مربوطة',maftuha:'تاء مفتوحة',jalala:'لفظ الجلالة',tanween:'تنوين',silent:'حرف لا يُنطق'};
+const KC={short:'#21409a',long:'#00a651',sakin:'#ed1c24','shamsi+':'#d5b700','qamari+':'#231f20',shadda:'#6a3c00',wasl:'#f7941d',marbuta:'#92278f',maftuha:'#c77eb5',jalala:'#044f28',tanween:'#00aeef',silent:'#939598'};
+const STEP=0.02, KEY='ayyub114-v3', KEYL='ayyub114-L4';
+const SETS=[DATA.A,DATA.A2];
+const mkAuto=S=>S.map(a=>[...a.b.map(b=>b.s),a.b[a.b.length-1].e]);
+const AUTOS=SETS.map(mkAuto);
+const STS=SETS.map((S,i)=>({t:AUTOS[i].map(x=>x.slice()),m:S.map(a=>a.b.map(()=>0))}));
+try{const o=JSON.parse((localStorage.getItem('ayyub114-v2')||localStorage.getItem('ayyub114-v1'))||'null');if(o&&o.m&&!localStorage.getItem(KEY))o.m.forEach((m,i)=>{if(m.length===STS[0].m[i].length)STS[0].m[i]=m.map((x,j)=>i===1?0:x)})}catch(e){}
+[KEY,KEYL].forEach((k,mi)=>{try{const s=JSON.parse(localStorage.getItem(k)||'null');if(s&&s.t&&s.t.length===AUTOS[mi].length&&s.t.every((x,i)=>x.length===AUTOS[mi][i].length))STS[mi]=s}catch(e){}});
+try{const o=JSON.parse((localStorage.getItem('ayyub114-L2')||localStorage.getItem('ayyub114-L1'))||'null');if(o&&o.t&&!localStorage.getItem(KEYL))o.t.forEach((t,i)=>{if(i>0&&t.length===STS[1].t[i].length){STS[1].t[i]=t;STS[1].m[i]=o.m[i]}})}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('ayyub114-L3')||'null');if(o&&o.t&&!localStorage.getItem(KEYL))o.t.forEach((t,i)=>{const n=STS[1].t[i].length;if(i===0&&t.length===n){STS[1].t[0]=t;STS[1].m[0]=o.m[0]}else if(i>0&&t.length===n+1){STS[1].t[i]=[...t.slice(0,-2),t[t.length-1]];STS[1].m[i]=[...o.m[i].slice(0,-2),0]}})}catch(e){}
+let MODE=1;
+let SET=SETS[MODE],AUTO=AUTOS[MODE],ST=STS[MODE];
+const save=()=>{try{localStorage.setItem(MODE?KEYL:KEY,JSON.stringify(ST));localStorage.setItem('ayyub114-mode',String(MODE))}catch(e){}};
+function setMode(m){stop();MODE=m;SET=SETS[m];AUTO=AUTOS[m];ST=STS[m];sel=0;save();render()}
+let trim=0.16; try{const v=parseFloat(localStorage.getItem('ayyub114-trim'));if(!isNaN(v))trim=v}catch(e){}
+let cur=1, sel=0, gap=0.6, buf=null, ctx=null, peaks=null, playing=[], hl=null;
+const $=id=>document.getElementById(id);
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const fmt=t=>t.toFixed(2);
+
+function tabs(){
+  $('tabs').innerHTML=SET.map((a,i)=>{const m=ST.m[i],g=m.filter(x=>x===1).length;
+    return `<button class="${i===cur?'on':''}" data-i="${i}">${a.n} <span class="ok">${g?ar(g)+'/'+ar(m.length)+' ✓':''}</span></button>`}).join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{stop();cur=+b.dataset.i;sel=0;render()});
+}
+function render(){
+  tabs();
+  document.querySelectorAll('#modes button').forEach(b=>{b.classList.toggle('on',+b.dataset.m===MODE);b.onclick=()=>setMode(+b.dataset.m)});
+  $('refCard').hidden=true;
+  if(MODE===1){let h='',w=-1;DATA.A[cur].b.forEach(b=>{if(b.w!==w){if(w>=0)h+='</div>';h+='<div class="word">';w=b.w}h+=`<div class="tile ref">${b.v}</div>`});$('ref').innerHTML='<div id="lad2" style="display:flex;flex-wrap:wrap;gap:10px 14px">'+h+'</div></div>'}
+  const a=SET[cur], t=ST.t[cur];
+  let h='',w=-1;
+  a.b.forEach((b,i)=>{
+    if(b.w!==w){if(w>=0)h+='</div>';h+='<div class="word">';w=b.w}
+    const st=ST.m[cur][i];
+    h+=`<div class="tile${i===sel?' sel':''}${st===1?' good':st===2?' bad':''}" data-i="${i}">${b.v}<span class="d">${(t[i+1]-t[i]).toFixed(2)}</span></div>`;
+  });
+  $('lad').innerHTML=h+'</div>';
+  $('lad').querySelectorAll('.tile:not(.ref)').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;render();playRange(ST.t[cur][sel],ST.t[cur][sel+1],[sel])});
+  const b=a.b[sel];
+  $('selInfo').innerHTML=MODE?`المقطع ${ar(sel+1)} من ${ar(a.b.length)}${b.bx&&b.bx.length>1?' (مدموج من '+ar(b.bx.length)+' ألوان)':''} — المدة ${ar((t[sel+1]-t[sel]).toFixed(2))} ث`:`المقطع ${ar(sel+1)} من ${ar(a.b.length)}: <span class="k" style="background:${KC[b.k]||'#888'}"></span><b>${KN[b.k]||b.k}</b> — المدة ${ar((t[sel+1]-t[sel]).toFixed(2))} ث`;
+  $('tS').textContent=fmt(t[sel]);$('tE').textContent=fmt(t[sel+1]);
+  draw();
+}
+function draw(){
+  const c=$('wave'),r=c.getBoundingClientRect(),W=c.width=Math.round(r.width*devicePixelRatio),H=c.height=Math.round(84*devicePixelRatio),g=c.getContext('2d');
+  g.clearRect(0,0,W,H);
+  const t=ST.t[cur],t0=t[0]-0.1,t1=t[t.length-1]+0.1,X=s=>W-(s-t0)/(t1-t0)*W; // RTL: time runs right to left
+  const a=SET[cur];
+  a.b.forEach((b,i)=>{g.fillStyle=(KC[b.k]||(i%2?'#7a6a3a':'#2f6f8f'))+(i===sel?'55':'22');g.fillRect(X(t[i+1]),0,X(t[i])-X(t[i+1]),H)});
+  if(peaks){g.fillStyle='#3a372f';const sr=buf.sampleRate;
+    for(let x=0;x<W;x++){const s=t1-(x/W)*(t1-t0);const k=Math.floor(s*100);const p=peaks[k]||0;const hh=p*H*0.9;g.fillRect(x,(H-hh)/2,1,Math.max(1,hh))}}
+  g.fillStyle='#0b6b4b';t.forEach((s,i)=>{g.fillRect(X(s)-(i===sel||i===sel+1?1.5:0.5)*devicePixelRatio,0,(i===sel||i===sel+1?3:1)*devicePixelRatio,H)});
+  if(hl!=null){g.fillStyle='#e0a100';g.fillRect(X(hl)-devicePixelRatio,0,2*devicePixelRatio,H)}
+  c.onclick=e=>{const rr=c.getBoundingClientRect();const s=t1-((e.clientX-rr.left)/rr.width)*(t1-t0);for(let i=0;i<a.b.length;i++)if(s>=t[i]&&s<t[i+1]){sel=i;render();playRange(t[i],t[i+1],[i]);break}};
+}
+async function load(){
+  try{
+    const r=await fetch('a.mp3');const ab=await r.arrayBuffer();
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    buf=await new Promise((ok,no)=>ctx.decodeAudioData(ab,ok,no));
+    const d=buf.getChannelData(0),sr=buf.sampleRate,hop=Math.round(sr/100);peaks=new Float32Array(Math.ceil(d.length/hop));let mx=0;
+    for(let k=0;k<peaks.length;k++){let m=0;for(let j=k*hop;j<Math.min(d.length,(k+1)*hop);j++){const v=Math.abs(d[j]);if(v>m)m=v}peaks[k]=m;if(m>mx)mx=m}
+    for(let k=0;k<peaks.length;k++)peaks[k]/=mx;
+    draw();
+  }catch(e){$('selInfo').insertAdjacentHTML('afterbegin','<div style="color:#b3261e">تعذّر تحميل الصوت.</div>')}
+}
+function stop(){playing.forEach(s=>{try{s.stop()}catch(e){}});playing=[];document.querySelectorAll('.tile.play').forEach(e=>e.classList.remove('play'));hl=null;if(raf)cancelAnimationFrame(raf);raf=0;draw()}
+let raf=0;
+// plays a list of [start,end,tileIdx[]] segments with a gap between them
+function playSeq(list,gp){
+  if(!buf)return;stop();if(ctx.state==='suspended')ctx.resume();
+  let at=ctx.currentTime+0.05;const marks=[];
+  list.forEach(([s,e,ix])=>{
+    const src=ctx.createBufferSource(),gn=ctx.createGain();src.buffer=buf;src.connect(gn);gn.connect(ctx.destination);
+    const d=Math.max(0.02,e-s),f=0.012;
+    gn.gain.setValueAtTime(0,at);gn.gain.linearRampToValueAtTime(1,at+f);gn.gain.setValueAtTime(1,at+d-f);gn.gain.linearRampToValueAtTime(0,at+d);
+    src.start(at,s,d);playing.push(src);marks.push([at,at+d,s,ix]);at+=d+gp;
+  });
+  const tick=()=>{const now=ctx.currentTime;let on=null;
+    document.querySelectorAll('#lad .tile').forEach(el=>el.classList.remove('play'));
+    for(const m of marks)if(now>=m[0]&&now<m[1]){on=m;break}
+    if(on){on[3].forEach(i=>{const el=document.querySelector(`#lad .tile[data-i="${i}"]`);el&&el.classList.add('play')});hl=on[2]+(now-on[0]);draw()}
+    if(now<marks[marks.length-1][1]+0.05)raf=requestAnimationFrame(tick);else{hl=null;draw();document.querySelectorAll('.tile.play').forEach(e=>e.classList.remove('play'))}};
+  raf=requestAnimationFrame(tick);
+}
+const cut=(s,e)=>e-Math.min(trim,0.35*(e-s));
+const playRange=(s,e,ix)=>playSeq([[s,ix.length>1?cut(s,e):cut(s,e),ix]],0);
+$('bBox').onclick=()=>{const t=ST.t[cur];playRange(t[sel],t[sel+1],[sel])};
+$('bPrev').onclick=()=>{const t=ST.t[cur],i=Math.max(0,sel-1);playRange(t[i],t[sel+1],[i,sel])};
+$('bNext').onclick=()=>{const t=ST.t[cur],j=Math.min(t.length-2,sel+1);playRange(t[sel],t[j+1],[sel,j])};
+$('bWord').onclick=()=>{const a=SET[cur],t=ST.t[cur],w=a.b[sel].w;const ix=a.b.map((b,i)=>b.w===w?i:-1).filter(i=>i>=0);playRange(t[ix[0]],t[ix[ix.length-1]+1],ix)};
+$('bAyah').onclick=()=>{const t=ST.t[cur];playSeq(SET[cur].b.map((b,i)=>[t[i],t[i+1],[i]]),0)};
+$('bSpell').onclick=()=>{const t=ST.t[cur],n=SET[cur].b.length;const l=SET[cur].b.map((b,i)=>[t[i],t[i+1],[i]]);playSeq([...l.map(([a,b,ix])=>[a,cut(a,b),ix]),[t[0],t[n],[...Array(n).keys()]]],gap)};
+$('bStop').onclick=stop;
+const showTrim=()=>{$('trv').textContent=trim.toFixed(2);try{localStorage.setItem('ayyub114-trim',trim)}catch(e){}};showTrim();
+$('tm').onclick=()=>{trim=Math.max(0,+(trim-0.02).toFixed(2));showTrim();$('bBox').click()};
+$('tp').onclick=()=>{trim=Math.min(0.2,+(trim+0.02).toFixed(2));showTrim();$('bBox').click()};
+$('gm').onclick=()=>{gap=Math.max(0.2,+(gap-0.1).toFixed(1));$('gapv').textContent=gap};
+$('gp').onclick=()=>{gap=Math.min(1.5,+(gap+0.1).toFixed(1));$('gapv').textContent=gap};
+document.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{
+  const [w,d]=b.dataset.adj.split(','),t=ST.t[cur],i=w==='s'?sel:sel+1;
+  const nv=+(t[i]+d*STEP).toFixed(2);
+  if(i>0&&nv<=t[i-1]+0.03)return; if(i<t.length-1&&nv>=t[i+1]-0.03)return;
+  t[i]=nv;ST.m[cur][sel]=0;save();render();
+  const s=t[sel],e=t[sel+1];playRange(s,e,[sel]);
+});
+$('bGood').onclick=()=>{ST.m[cur][sel]=1;save();if(sel<SET[cur].b.length-1){sel++;render();const t=ST.t[cur];playRange(t[sel],t[sel+1],[sel])}else render()};
+$('bBad').onclick=()=>{ST.m[cur][sel]=2;save();render()};
+$('bReset').onclick=()=>{ST.t[cur][sel]=AUTO[cur][sel];ST.t[cur][sel+1]=AUTO[cur][sel+1];ST.m[cur][sel]=0;save();render()};
+$('bCopy').onclick=async()=>{
+  const ch={};ST.t.forEach((t,i)=>{ch[i]={t:t.map(v=>Math.round(v*100)),m:ST.m[i].join('')}});
+  ch.trim=trim;const code=(MODE?'AYYUB114L:':'AYYUB114:')+JSON.stringify(ch);
+  const ta=$('code');ta.value=code;ta.hidden=false;ta.select();
+  let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}
+  $('cpMsg').textContent=ok?'تم النسخ ✓':'انسخ النص الظاهر يدويًا';
+};
+addEventListener('resize',draw);
+render();load();
+</script>
+</body>
+</html>

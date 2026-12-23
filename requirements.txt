@@ -1,0 +1,6 @@
+fonttools
+uharfbuzz
+openpyxl
+numpy
+scipy
+matplotlib

@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ملقّن تهجّي سورة الناس</title>
+<style>@font-face{font-family:"Hafs";src:url("hafs.otf")}body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#faf7f0;color:#1d1b16}
+header{padding:12px 14px 4px}h1{font-size:18px;margin:0 0 4px}.sub{color:#6b675c;font-size:13.5px;line-height:1.7}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px}.tabs button{flex:none;border:1px solid #e4ddcc;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px}
+.tabs button.on{background:#0b6b4b;color:#fff;border-color:#0b6b4b}
+.big{margin:8px 14px;background:#fff;border:1px solid #e4ddcc;border-radius:16px;padding:18px 12px;text-align:center}
+.big .q{font-family:"Hafs",serif;font-size:46px;line-height:1.6}
+.big .k{font-size:13px;color:#6b675c}.big .nx{font-family:"Hafs",serif;font-size:22px;color:#a39d8c;margin-top:6px}
+.nav{display:flex;gap:8px;margin:0 14px}.nav button{flex:1;font:inherit;font-size:17px;padding:14px;border-radius:12px;border:1px solid #e4ddcc;background:#fff}.nav .p{background:#0b6b4b;color:#fff;border-color:#0b6b4b;flex:2}
+ol{margin:12px 14px 40px;padding:0;list-style:none}li{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;cursor:pointer}
+li.on{background:#fff3c4}li .n{font-size:12px;color:#6b675c;min-width:22px}li .t{font-family:"Hafs",serif;font-size:24px;flex:1}
+li .g{font-size:11px;border-radius:6px;padding:2px 6px;color:#fff}.u{background:#21409a}.w{background:#00a651}.f{background:#6a3c00}
+.note{font-size:12px;color:#b3261e}</style></head><body>
+<header><h1>ملقّن تهجّي سورة الناس — كلمة كلمة</h1><div class="sub">كل كلمة مختلفة مرة واحدة فقط. سجّل كل مجموعة في ملف منفصل. اقرأ السطور بالترتيب، وقف ثانية تقريبًا بعد كل سطر، ولا تقل شيئًا غيرها. لو أخطأت أعد المجموعة من أولها في ملف جديد.<br>
+<span style="color:#fff;border-radius:6px;padding:1px 6px;background:#21409a">تهجٍّ</span> <span style="color:#fff;border-radius:6px;padding:1px 6px;background:#00a651">كلمة</span> <span style="color:#fff;border-radius:6px;padding:1px 6px;background:#6a3c00">وقف: الكلمة نفسها ساكنة الآخر</span></div></header>
+<nav class="tabs" id="tabs"></nav>
+<div class="big"><div class="k" id="k"></div><div class="q" id="q"></div><div class="note" id="nt"></div><div class="nx" id="nx"></div></div>
+<div class="nav"><button id="pv">السابق</button><button class="p" id="nxB">التالي</button></div>
+<ol id="L"></ol>
+<script>const S=[{"n": "المجموعة ١ (البسملة)", "l": [["u", "بِ"], ["u", "بِسْ"], ["u", "مِ"], ["w", "بِسۡمِ"], ["w", "ٱللَّهِ"], ["u", "ٱلرَّ"], ["u", "ٱلرَّحْ"], ["u", "مَا"], ["u", "ٱلرَّحْمَا"], ["u", "نِ"], ["w", "ٱلرَّحۡمَٰنِ"], ["u", "ٱلرَّ"], ["u", "حِي"], ["u", "ٱلرَّحِي"], ["u", "مِ"], ["w", "ٱلرَّحِيمِ"], ["f", "ٱلرَّحِيمِ"]]}, {"n": "المجموعة ٢", "l": [["u", "قُ"], ["w", "قُلۡ"], ["u", "أَ"], ["u", "عُو"], ["u", "أَعُو"], ["u", "ذُ"], ["w", "أَعُوذُ"], ["u", "بِ"], ["u", "رَبِّ"], ["w", "بِرَبِّ"], ["u", "أَنْ"], ["u", "نَا"], ["u", "أَنْنَا"], ["u", "سِ"], ["w", "ٱلنَّاسِ"], ["f", "ٱلنَّاسِ"]]}, {"n": "المجموعة ٣", "l": [["u", "مَ"], ["u", "لِ"], ["u", "مَلِ"], ["u", "كِ"], ["w", "مَلِكِ"], ["u", "إِ"], ["u", "لَا"], ["u", "إِلَا"], ["u", "هِ"], ["w", "إِلَٰهِ"], ["u", "مِ"], ["w", "مِن"], ["w", "شَرِّ"], ["u", "أَلْ"], ["u", "وَ"], ["u", "أَلْوَسْ"], ["u", "وَا"], ["u", "أَلْوَسْوَا"], ["u", "سِ"], ["w", "ٱلۡوَسۡوَاسِ"], ["u", "أَلْ"], ["u", "خَنْ"], ["u", "أَلْخَنْ"], ["u", "نَا"], ["u", "أَلْخَنْنَا"], ["u", "سِ"], ["w", "ٱلۡخَنَّاسِ"], ["f", "ٱلۡخَنَّاسِ"]]}, {"n": "المجموعة ٤", "l": [["u", "أَلَّ"], ["u", "ذِي"], ["w", "ٱلَّذِي"], ["u", "يُ"], ["u", "وَ"], ["u", "يُوَسْ"], ["u", "وِ"], ["u", "يُوَسْوِ"], ["u", "سُ"], ["w", "يُوَسۡوِسُ"], ["w", "فِي"], ["u", "صُ"], ["u", "دُو"], ["u", "صُدُو"], ["u", "رِ"], ["w", "صُدُورِ"], ["u", "مِ"], ["u", "نَ"], ["w", "مِنَ"], ["u", "أَلْ"], ["u", "جِنْ"], ["u", "أَلْجِنْ"], ["u", "نَ"], ["u", "أَلْجِنْنَ"], ["u", "تِ"], ["w", "ٱلۡجِنَّةِ"], ["u", "وَ"], ["u", "وَنْ"], ["u", "نَا"], ["u", "وَنْنَا"], ["u", "سِ"], ["w", "وَٱلنَّاسِ"], ["f", "وَٱلنَّاسِ"]]}];const KN={u:"تهجٍّ",w:"الكلمة",f:"وقف"};let A=0,I=0;const $=i=>document.getElementById(i),ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const last=(a,i)=>{const l=S[a].l,t=l[i][1],ws=t.split(" ");const lastW=S[a].l.filter(x=>x[0]==="w").slice(-1)[0][1];return ws[ws.length-1]===lastW&&(l[i][0]!=="u")};
+function R(){$("tabs").innerHTML=S.map((s,i)=>`<button class="${i===A?"on":""}" data-a="${i}">${s.n}</button>`).join("");
+ const l=S[A].l;$("k").textContent=`${S[A].n} · ${ar(I+1)} من ${ar(l.length)} · ${KN[l[I][0]]}`;$("q").textContent=l[I][1];
+ $("nt").textContent=l[I][0]==="f"?"اقرأها موقوفًا عليها: آخرها ساكن":"";$("nx").textContent=I<l.length-1?"بعده: "+l[I+1][1]:(A<S.length-1?"انتهت. أوقف التسجيل، وابدأ "+S[A+1].n+" في ملف جديد":"انتهت السورة. بارك الله فيك");
+ $("L").innerHTML=l.map((x,i)=>`<li class="${i===I?"on":""}" data-i="${i}"><span class="n">${ar(i+1)}</span><span class="t">${x[1]}</span><span class="g ${x[0]}">${KN[x[0]]}</span></li>`).join("");
+ const on=$("L").querySelector(".on");on&&on.scrollIntoView({block:"nearest"})}
+$("tabs").onclick=e=>{const b=e.target.closest("[data-a]");if(b){A=+b.dataset.a;I=0;R()}};
+$("L").onclick=e=>{const b=e.target.closest("[data-i]");if(b){I=+b.dataset.i;R()}};
+$("nxB").onclick=()=>{if(I<S[A].l.length-1)I++;else if(A<S.length-1){A++;I=0}R()};
+$("pv").onclick=()=>{if(I>0)I--;else if(A>0){A--;I=S[A].l.length-1}R()};
+R();</script></body></html>
