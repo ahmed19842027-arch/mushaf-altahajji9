@@ -687,6 +687,10 @@ body.dw iframe{top:102px;height:calc(100% - 102px)}
   <div class="card box" id="hfMs"><h3>رسائل المعلّم</h3><div id="hfMsL" style="display:flex;flex-direction:column;gap:8px"></div><div class="row2" id="hfRp"><input id="hfRpI" placeholder="اكتب ردّك للمعلّم" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="hfRpB" style="flex:none;width:auto;padding:0 18px">أرسل</button></div><p class="stat" id="hfRpS" style="margin:0"></p></div>
  </div>
 </section>
+<div class="sheet2" id="hfS" hidden role="dialog" aria-label="تفاصيل"><div class="shb" data-hfx></div><div class="shc">
+ <div style="display:flex;align-items:center"><b style="flex:1;font-size:19px" id="hfSt"></b><button class="ib" data-hfx aria-label="إغلاق">✕</button></div>
+ <div id="hfSb" style="display:flex;flex-direction:column;gap:12px"></div>
+</div></div>
 <section class="scr" id="halaqa" hidden>
  <div class="wrap" style="display:flex;flex-direction:column;gap:12px;padding-bottom:20px">
   <div class="bar"><button class="ib" data-go="back" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h1 style="flex:1">حلقتي</h1><button class="ib" data-go="home" aria-label="الصفحة الرئيسة"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg></button></div>
@@ -716,6 +720,12 @@ body.dw iframe{top:102px;height:calc(100% - 102px)}
 .hfk{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}
 .hfkI{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .hfkI b{font-size:22px;color:var(--g)}.hfkI span{font-size:12.5px;color:var(--mut)}
+button.hfkI,button.hfdI{font:inherit;color:inherit;cursor:pointer}button.hfkI:hover,button.hfdI:hover{border-color:var(--g)}button.hfkI::after{content:"اضغط للتفاصيل";font-size:10.5px;color:#8a7d5c}
+.hfdI.me{background:#eef6ff;border-color:#3a7bd5}.hfdI.me i{background:#3a7bd5}
+.hfsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hfsel button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px}
+.hfsel button[aria-pressed=true]{border:2px solid var(--g);background:#e7f3ee;color:var(--g)}
+.hfrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.hfrow:first-child{border-top:0}
+.hfex{background:#f6fbf8;border:1px solid #cfe6d8;border-radius:14px;padding:12px 14px;line-height:1.8;font-size:15px;margin:0}
 .hfd{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
 .hfdI{flex:none;width:46px;border:1px solid var(--line);border-radius:14px;background:#f3f1ea;display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:1px;scroll-snap-align:end}
 .hfdI small{font-size:10.5px;color:var(--mut)}.hfdI b{font-size:16px}.hfdI i{width:8px;height:8px;border-radius:50%;background:#ccc}
@@ -820,7 +830,7 @@ function show(id){document.body.classList.toggle("focus",id==="lad");stopAll();i
  if(SRC[id]){frame(id).hidden=false}
  const n=NAVOF[id];document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",n&&b.dataset.go===n?"page":"false"));$("pop").hidden=true}
 function doBack(){const k=HIST.pop();if(!k){if(NOW!=="home"){RESTORING=true;go("home");RESTORING=false}return}RESTORING=true;try{if(k.startsWith("sura:")){const id=+k.slice(5);if(typeof LRN!=="undefined"&&LRN===id)openLearn(id);else openSura(id,"mushaf")}else if(k==="lad")show("lad");else if(SRC[k])show(k);else go(k)}finally{RESTORING=false}}
-function inBack(){if(NOW==="tjd"&&tjUp())return true;if(NOW==="rsd"&&rsUp())return true;try{if(NOW==="mujam"&&F.mujam&&F.mujam.contentWindow.backInside)return F.mujam.contentWindow.backInside()}catch(e){}return false}
+function inBack(){if(!$("hfS").hidden){$("hfS").hidden=true;return true}if(NOW==="tjd"&&tjUp())return true;if(NOW==="rsd"&&rsUp())return true;try{if(NOW==="mujam"&&F.mujam&&F.mujam.contentWindow.backInside)return F.mujam.contentWindow.backInside()}catch(e){}return false}
 window.setMujamTitle=t=>{if(NOW==="mujam")$("fT").textContent="معجم الظواهر الصوتية"};
 function back(){if(inBack())return;if(PUSHED>0){let done=false;const h=()=>{done=true};addEventListener("popstate",h,{once:true});try{history.back()}catch(e){}setTimeout(()=>{if(!done){removeEventListener("popstate",h);PUSHED=Math.max(0,PUSHED-1);doBack()}},400)}else doBack()}
 addEventListener("popstate",()=>{PUSHED=Math.max(0,PUSHED-1);if(inBack()){try{history.pushState({t:1},"");PUSHED++}catch(e){}return}doBack()});
@@ -1510,7 +1520,7 @@ function svStart(){svStop();if(!svReady())return;
 function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="";const r=crypto.getRandomValues(new Uint8Array(6));r.forEach(x=>c+=A[x%A.length]);return c}
 function drawMtCls(){const c=$("mtCls");if(!c)return;if(!svReady()){c.hidden=true;return}c.hidden=false;$("mtJoin").hidden=!!ST.cls;$("mtIn").hidden=!ST.cls;
  if(ST.cls)$("mtClsN").textContent=`أنت في صف «${ST.clsN||ST.cls}» ✓`;if(!$("mtNm").value)$("mtNm").value=ST.name||""}
-$("mtJoinB").onclick=async()=>{const code=$("mtCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,""),nm=$("mtNm").value.trim();
+$("mtJoinB").onclick=async()=>{if(!HASDB()){$("mtClsS").textContent="الانضمام إلى الحلقة يعمل الآن داخل تطبيق Claude فقط، ويعمل في هذا الموقع بعد تفعيل خادمه.";return}const code=$("mtCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,""),nm=$("mtNm").value.trim();
  if(code.length!==6){$("mtClsS").textContent="رمز الصف ستة أحرف وأرقام.";return}if(!nm){$("mtClsS").textContent="اكتب اسمك حتى يعرفك المعلّم.";return}
  $("mtClsS").textContent="أبحث عن الصف…";try{const d=await SV.db.doc(`cls/${code}`).get();if(!d.exists){$("mtClsS").textContent="لا يوجد صف بهذا الرمز. تأكّد منه مع معلّمك.";return}
   ST.cls=code;ST.clsN=String((d.data()||{}).name||"");ST.name=nm;save();$("mtClsS").textContent="";drawMtCls();svStart();SV.db.doc(`cls/${code}/s/${SV.uid}`).set({nm:nm.slice(0,60),t:Date.now()}).catch(()=>{})}catch(e){$("mtClsS").textContent="تعذّر الاتصال الآن، جرّب بعد قليل."}};
@@ -1693,17 +1703,21 @@ function hfRecv(m){const k=m.k;
 /* درس المعلّم لليوم يتقدّم على ما يقترحه التطبيق */
 const hzPlanAuto=hzPlan;
 hzPlan=function(){const P=hzPlanAuto(),T=ST.hf&&ST.hf.plan;if(T&&T.d===today()&&(T.nw||T.near||T.far))return{nw:T.nw?{...T.nw,ln:Math.round((LNS[T.nw.s]||[]).slice(T.nw.a0,T.nw.a1+1).reduce((p,q)=>p+q,0)*10)/10}:P.nw,near:T.near||P.near,far:T.far||P.far,tp:1,by:T.by};return P};
-function hfDays(n){const t=today(),o=[];for(let i=n-1;i>=0;i--){const d=dAdd(t,-i),h=ST.hz.hist.filter(x=>x.d===d);o.push({d,h,nw:h.some(x=>x.k==="new"),at:ST.hf.att[d]||""})}return o}
-function hfInd(){const D=hfDays(14),act=D.filter(x=>x.h.length).length,h=D.flatMap(x=>x.h),ok=h.filter(x=>x.g!=="x").length;return{com:Math.round(act/14*100),ach:h.length?Math.round(ok/h.length*100):0}}
+ST.hf.self=Object.assign({},ST.hf.self||{});
+const HASDB=()=>!!(window.claude&&claude.use);
+function hfDays(n){const t=today(),o=[];for(let i=n-1;i>=0;i--){const d=dAdd(t,-i),h=ST.hz.hist.filter(x=>x.d===d);o.push({d,h,nw:h.some(x=>x.k==="new"),at:ST.hf.att[d]||"",me:ST.hf.self[d]||""})}return o}
+/* الالتزام: أيام فيها حفظ أو مراجعة (من التطبيق أو بتسجيلك) من آخر ١٤ يومًا. الإنجاز: نسبة جلسات الحفظ والمراجعة التي اجتزتها، وما سجّلته بنفسك يُحسب جلسة */
+function hfInd(){const D=hfDays(14),act=D.filter(x=>x.h.length||x.me==="n"||x.me==="r").length,h=D.flatMap(x=>x.h),ok=h.filter(x=>x.g!=="x").length,sn=D.filter(x=>!x.h.length&&(x.me==="n"||x.me==="r")).length,sx=D.filter(x=>!x.h.length&&x.me==="x").length,tot=h.length+sn+sx;return{com:Math.round(act/14*100),ach:tot?Math.round((ok+sn)/tot*100):0,act,tot,ok:ok+sn}}
 const kpi=L=>L.map(([a,b])=>`<div class="hfkI"><b>${b}</b><span>${a}</span></div>`).join("");
 function drawHifz(){
  $("hfT").innerHTML=ST.role==="t"?`<button class="hprog" data-go="halaqa"><span class="mtI"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M15 14.6c3 .2 6 1.8 6 5.4"/></svg></span><span style="flex:1;display:flex;flex-direction:column;text-align:start"><b>حلقتي</b><span class="mut">التحضير، ودرس كل طالب، والبطاقات والنقاط</span></span><span class="mut">افتح ←</span></button>`:"";
  const c=$("hfCls");
  if(ST.cls){const last=(ST.hf.msgs||[]).find(m=>m.f==="t");c.innerHTML=`<div class="hlh"><b style="flex:1">حلقة «${ESC(ST.clsN||ST.cls)}»</b><span class="mut">معلّمك يتابعك</span></div>${last?`<p class="hfm"><b>${ESC(last.tn||"المعلّم")}:</b> ${ESC(last.n)}</p>`:""}`}
+ else if(!HASDB())c.innerHTML=`<b>حلقات التحفيظ</b><p class="note2" style="margin:0">الانضمام إلى حلقة المعلّم يعمل الآن داخل تطبيق Claude فقط، ويعمل في هذا الموقع بعد تفعيل خادمه. وإلى ذلك الحين سجّل أيامك بنفسك: اضغط أي يوم في «أيامي».</p>`;
  else c.innerHTML=`<b>هل أنت في حلقة تحفيظ؟</b><p class="note2" style="margin:0">انضم إلى حلقتك برمز من معلّمك، فيصلك درسك وبطاقاتك ونقاطك منه مباشرة.</p><button class="btn alt" data-go="mt">انضم إلى حلقتي</button>`;
  const I=hfInd(),nc=Object.values(ST.hf.cards).reduce((p,q)=>p+q,0);
- $("hfK").innerHTML=kpi([["مؤشر الإنجاز",ar(I.ach)+"٪"],["مؤشر الالتزام",ar(I.com)+"٪"],["نقاطي",ar(ST.hf.pts)],["بطاقاتي",ar(nc)]]);
- const t=today();$("hfD").innerHTML=hfDays(14).map(x=>{const dt=new Date(x.d+"T12:00:00"),cl=x.nw?"ok":x.h.length?"part":x.at==="a"?"abs":"";return `<div class="hfdI ${cl}${x.d===t?" now":""}"><small>${WDN[dt.getDay()].replace("ال","")}</small><b>${ar(dt.getDate())}</b><i></i>${x.at?`<em style="color:${ATC[x.at]}">${ATN[x.at]}</em>`:""}</div>`}).join("");
+ $("hfK").innerHTML=[["ach","مؤشر الإنجاز",ar(I.ach)+"٪"],["com","مؤشر الالتزام",ar(I.com)+"٪"],["pts","نقاطي",ar(ST.hf.pts)],["cards","بطاقاتي",ar(nc)]].map(([k,a,b])=>`<button class="hfkI" data-hk="${k}"><b>${b}</b><span>${a}</span></button>`).join("");
+ const t=today();$("hfD").innerHTML=hfDays(14).map(x=>{const dt=new Date(x.d+"T12:00:00"),cl=x.nw||x.me==="n"?"ok":x.h.length||x.me==="r"?"part":x.at==="a"||x.me==="x"?"abs":"";return `<button class="hfdI ${cl}${x.d===t?" now":""}" data-hd="${x.d}" aria-label="${WDN[dt.getDay()]} ${ar(dt.getDate())}"><small>${WDN[dt.getDay()].replace("ال","")}</small><b>${ar(dt.getDate())}</b><i></i>${x.at?`<em style="color:${ATC[x.at]}">${ATN[x.at]}</em>`:x.me?`<em style="color:#3a7bd5">${{n:"حفظت",r:"راجعت",x:"لم أقرأ"}[x.me]}</em>`:""}</button>`}).join("");
  requestAnimationFrame(()=>{const d=$("hfD");d.scrollLeft=-d.scrollWidth});
  drawWird();
  const fixed=ST.hz.amt>0&&ST.hz.by;$("hfAmt").value=ST.hz.amt>0?String(ST.hz.amt):"0";if(!$("hfAmt").value)$("hfAmt").value="0";$("hfAmt").disabled=!!fixed;
@@ -1713,6 +1727,25 @@ function drawHifz(){
  const ts=ST.hf.tests||[];$("hfTsL").innerHTML=ts.length?ts.slice(0,6).map(x=>`<div class="hwr"><span><b>${ESC(x.g)}</b></span><span class="mut">${x.d?"موعده "+ESC(x.d):""}</span></div>`).join(""):'<p class="mut" style="margin:0">لا اختبارات مطلوبة الآن.</p>';
  const ms=ST.hf.msgs||[];$("hfMsL").innerHTML=ms.length?ms.slice(0,12).map(m=>`<div class="hmsg ${m.f==="t"?"t":"s"}"><b>${m.f==="t"?ESC(m.tn||"المعلّم"):"أنا"}</b><span>${ESC(m.n)}</span><small>${ESC(m.d||"")}</small></div>`).join(""):'<p class="mut" style="margin:0">لا رسائل بعد.</p>';
  $("hfRp").hidden=!(ST.cls&&svReady());$("hfMs").hidden=!ST.cls&&!ms.length}
+/* تفاصيل اليوم والمؤشرات */
+const HFSL={n:"حفظت",r:"راجعت فقط",x:"لم أقرأ"},HFG={m:"أتقنت",o:"جيد",x:"يحتاج إعادة"};
+const hfRgT=x=>`${DATA.SN[x.s-1]?DATA.SN[x.s-1][0]:""} ${ar(x.a0+1)}${x.a1>x.a0?"–"+ar(x.a1+1):""}`;
+function hfOpen(t,html){$("hfSt").textContent=t;$("hfSb").innerHTML=html;$("hfS").hidden=false}
+function hfDay(d){const x=hfDays(14).find(y=>y.d===d);if(!x)return;const dt=new Date(d+"T12:00:00"),fut=d>today();
+ const rec=x.h.length?x.h.map(h=>`<div class="hfrow"><span><b>${h.k==="new"?"حفظ":"مراجعة"}</b> · ${hfRgT(h)}</span><span class="mut">${HFG[h.g]||""}</span></div>`).join(""):'<p class="mut" style="margin:0">لم يُسجّل التطبيق في هذا اليوم حفظًا ولا مراجعة.</p>';
+ hfOpen(`${WDN[dt.getDay()]} ${ar(dt.getDate())}/${ar(dt.getMonth()+1)}`,`<div class="card box" style="padding:10px 14px">${rec}${x.at?`<div class="hfrow"><span>الحضور في الحلقة</span><b style="color:${ATC[x.at]}">${ATN[x.at]}</b></div>`:""}</div>
+  ${fut?"":`<b>سجّل يومك بنفسك</b><div class="hfsel">${Object.entries(HFSL).map(([k,v])=>`<button data-hs="${k}" data-d="${d}" aria-pressed="${x.me===k}">${v}</button>`).join("")}</div>${x.me?`<button class="btn alt" data-hs="" data-d="${d}">امسح تسجيلي لهذا اليوم</button>`:""}<p class="mut" style="margin:0;font-size:13px">ما تسجّله بنفسك يُحسب في مؤشري الالتزام والإنجاز، وما يسجّله التطبيق من تسميعك يتقدّم عليه.</p>`}`)}
+function hfKpi(k){const I=hfInd(),nc=Object.values(ST.hf.cards).reduce((p,q)=>p+q,0);
+ if(k==="com")hfOpen("مؤشر الالتزام",`<p class="hfex">نسبة الأيام التي حفظت أو راجعت فيها من آخر ١٤ يومًا: <b>${ar(I.act)} من ١٤ يومًا = ${ar(I.com)}٪</b>.<br>يرتفع حين تقرأ كل يوم ولو قليلًا. اضغط أي يوم في «أيامي» لتسجّله، أو ابدأ وِرد اليوم.</p><button class="btn" data-hgo="wird">ابدأ وِرد اليوم</button><button class="btn alt" data-hgo="today">سجّل يوم اليوم</button>`);
+ else if(k==="ach")hfOpen("مؤشر الإنجاز",`<p class="hfex">نسبة جلسات الحفظ والمراجعة التي اجتزتها في آخر ١٤ يومًا: <b>${I.tot?`${ar(I.ok)} من ${ar(I.tot)} = ${ar(I.ach)}٪`:"لا جلسات بعد"}</b>.<br>الجلسة «يحتاج إعادة» لا تُحسب إنجازًا. يرتفع المؤشر حين تُسمّع وِردك وتتقنه.</p><button class="btn" data-hgo="wird">ابدأ وِرد اليوم</button>`);
+ else if(k==="pts")hfOpen("نقاطي",`<p class="hfex">النقاط يمنحها لك معلّم الحلقة على الحضور والإتقان. رصيدك الآن: <b>${ar(ST.hf.pts)}</b>.${HASDB()?(ST.cls?"":"<br>انضم إلى حلقتك لتصلك النقاط."):"<br>تعمل النقاط في هذا الموقع بعد تفعيل خادمه."}</p>${HASDB()&&!ST.cls?'<button class="btn alt" data-go="mt">انضم إلى حلقتي</button>':""}`);
+ else hfOpen("بطاقاتي",`<p class="hfex">البطاقات يمنحها لك المعلّم: ${Object.values(HCARDS).map(c=>c[0]).join("، ")}. عندك الآن <b>${ar(nc)}</b> بطاقة.${HASDB()?"":"<br>تعمل البطاقات في هذا الموقع بعد تفعيل خادمه."}</p>`)}
+$("hfK").addEventListener("click",e=>{const b=e.target.closest("[data-hk]");if(b)hfKpi(b.dataset.hk)});
+$("hfD").addEventListener("click",e=>{const b=e.target.closest("[data-hd]");if(b)hfDay(b.dataset.hd)});
+$("hfS").addEventListener("click",e=>{if(e.target.closest("[data-hfx]")){$("hfS").hidden=true;return}
+ const s=e.target.closest("[data-hs]");if(s){const d=s.dataset.d;if(s.dataset.hs)ST.hf.self[d]=s.dataset.hs;else delete ST.hf.self[d];save();drawHifz();hfDay(d);return}
+ const g=e.target.closest("[data-hgo]");if(g){$("hfS").hidden=true;if(g.dataset.hgo==="today")hfDay(today());else{const w=$("wird");if(w)try{w.scrollIntoView({block:"start",behavior:"smooth"})}catch(x){}}}
+ if(e.target.closest("[data-go]"))$("hfS").hidden=true});
 $("hfAmt").onchange=()=>{const v=+$("hfAmt").value;ST.hz.amt=v>0?v:null;ST.hz.by="";save();drawHifz()};
 $("hfRpB").onclick=async()=>{const n=$("hfRpI").value.trim();if(!n)return;if(!(svReady()&&ST.cls)){$("hfRpS").textContent="انضم إلى حلقتك أولًا.";return}
  try{await SV.db.collection(`cls/${ST.cls}/m`).add({k:"smsg",to:"T",from:SV.uid,nm:(ST.name||"طالب").slice(0,60),n:n.slice(0,500),d:today(),t:Date.now()});ST.hf.msgs=[{f:"s",n:n.slice(0,500),d:today()},...ST.hf.msgs].slice(0,40);save();$("hfRpI").value="";$("hfRpS").textContent="وصلت رسالتك للمعلّم ✓";drawHifz()}catch(e){$("hfRpS").textContent="لم تُرسل الآن، جرّب بعد قليل."}};
