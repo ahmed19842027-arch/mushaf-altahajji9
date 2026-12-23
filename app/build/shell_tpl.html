@@ -2103,9 +2103,26 @@ go("home");
  #home>.hero,#home>.wrap{flex:1 1 440px;max-width:540px!important;margin:0}
  #home>.wrap{padding-top:86px!important}
  /* المصحف: الصفحة بارتفاع الشاشة */
- #sura:not(.learn) #pg svg{height:calc(100vh - 236px);width:auto;max-width:100%;display:block;margin:0 auto}
+ #sura:not(.learn) #pg:not(.big) svg{height:calc(100vh / var(--z,1) - 236px);width:auto;max-width:100%;display:block;margin:0 auto}
  #sura .spr{display:flex;justify-content:center;align-items:flex-start;gap:0}
  #sura .spr>#pg{margin:8px 0 0}
+ #sura.learn .spr,#sura .spr:has(#pg.big){display:block}
+ #sura #pg.big{max-width:780px;margin-left:auto!important;margin-right:auto!important}
+ /* محطات السورة ونصوص شريط التعلّم */
+ #sura .trow2 button{width:auto!important;min-width:64px}#sura .trow2 button span{font-size:17px!important}#sura .trow2 b{width:40px!important;height:40px!important;font-size:16px!important}
+ #sura .tripS span{font-size:16px}#sura .tripS button{height:42px;font-size:16px;padding:0 18px}
+ #sura .segbar,#sura .segm,#sura .segr label,#sura .segbar select{font-size:17px}
+ #sura .ptools .cseg button,#sura .ptools .lensB{font-size:15px}
+ #sura h1#sT{font-size:28px}#sura #sS{font-size:16px}
+ /* بطاقة الكلمة: نافذة في الوسط بخط أكبر */
+ #wcSh{inset:3vh auto 3vh 50%!important;width:min(980px,calc(92vw / var(--z,1)));transform:translateX(-50%);border-radius:22px;overflow:hidden;box-shadow:0 0 0 100vmax #00000059,0 20px 60px #0000004d}
+ #wcSh .wch{padding:12px 18px}#wcSh #wcT{font-size:17px!important}
+ #wcSh .wcW .big svg{height:120px}#wcSh .wcA svg{height:54px}#wcSh .wcA{gap:6px 14px}
+ #wcSh .wcS{font-size:14px;gap:8px}#wcSh .wcS i{width:34px;height:34px;font-size:15px}
+ #wcSh .wcC{margin:16px 20px 0;padding:18px 20px}#wcSh .wcC h3{font-size:21px}#wcSh .wcC h3 b{font-size:16px}
+ #wcSh .wcBx svg{height:70px}#wcSh .wcBx small{font-size:14px}#wcSh .wcBx button{padding:10px 12px 8px;min-width:64px}
+ #wcSh .wcT{grid-template-columns:110px minmax(0,1fr)}#wcSh .wcT>b{font-size:17px}#wcSh .wcT>div svg{height:50px}#wcSh .wcT .wcJ svg,#wcSh .wcT .wcJ>svg{height:84px}#wcSh .wcJ2 svg{height:66px!important}#wcSh .wcT .ar{font-size:16px}
+ #wcSh .wcQ,#wcSh .wcF{font-size:18px}#wcSh .wcO button{height:54px;font-size:17px}#wcSh .wcb0{font-size:17px}
  /* شاشة التعلّم: البطاقة لوحة جانبية بجانب السلّم */
  #lad .sheet{align-items:flex-end!important;justify-content:stretch!important;padding:0!important;pointer-events:none}
  #lad .sheet .shb{background:transparent!important;pointer-events:none}
@@ -2114,10 +2131,16 @@ go("home");
 }
 @media (min-width:1280px) and (min-height:600px){
  .pgF{display:block;margin:8px 0 0;cursor:pointer;background:#fff;position:relative}
- .pgF img,.pgF svg{display:block;height:calc(100vh - 236px);width:auto}
+ .pgF img,.pgF svg{display:block;height:calc(100vh / var(--z,1) - 236px);width:auto}
  .pgF:hover{outline:2px solid #c9a227}
 }
 .pgF[hidden]{display:none!important}
+@media (min-width:1600px) and (min-height:760px){:root{--z:1.2}}
+@media (min-width:2100px) and (min-height:1000px){:root{--z:1.4}}
+@media (min-width:1600px) and (min-height:760px){
+ .scr,nav.tabs,body>.sheet2,body>.sheet{zoom:var(--z)}
+ body>.scr{right:216px!important}
+}
 </style>
 </body>
 </html>
