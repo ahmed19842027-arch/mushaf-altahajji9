@@ -94,7 +94,7 @@ nav.tabs{position:relative;z-index:30;background:#0b6b4b!important;border-top:0!
   <label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6b60" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="aq" aria-label="بحث في نصوص الآيات" placeholder="بحث في نصوص الآيات" autocomplete="off"></label>
   <div id="aqR" hidden></div>
   <div id="slist" style="display:flex;flex-direction:column;gap:8px"></div>
-  <p class="mut" style="text-align:center;margin:6px 0 0">السور الملوّنة الآن: جزء عمّ كاملًا وسورة الملك، وبقية القرآن تُضاف تباعًا.</p>
+  <p class="mut" style="text-align:center;margin:6px 0 0">السور الملوّنة الآن: جزء عمّ وجزء تبارك كاملين، وبقية القرآن تُضاف تباعًا.</p>
  </div>
 </section>
 
@@ -802,6 +802,9 @@ button.hcd:not(:disabled):active{background:var(--c);color:#fff}
 </nav>
 
 <script>
+/* صفحات السور القصيرة من جزء عمّ مجمّعة في ملفات صغيرة (حدّ عدد الملفات)، ويبقى طلب «s/N.svg» كما هو في بقية الكود */
+(()=>{const of=window.fetch.bind(window),BB={},GM={"78": 0, "79": 0, "80": 1, "81": 1, "82": 2, "83": 2, "84": 3, "85": 3, "86": 3, "87": 4, "88": 4, "89": 5, "90": 5, "91": 6, "92": 6, "93": 6, "94": 7, "95": 7, "96": 8, "97": 8, "98": 9, "99": 9, "100": 9, "101": 10, "102": 10, "103": 10, "104": 10, "105": 10, "106": 10, "107": 11, "108": 11, "109": 11, "110": 11, "111": 11, "112": 11, "113": 11, "114": 11};window.fetch=(u,o)=>{const m=typeof u==="string"&&/^s\/(\d+)\.svg$/.exec(u),g=m?GM[m[1]]:undefined;if(g!==undefined){const B=BB[g]=BB[g]||of("s/j"+g+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete BB[g];throw e});return B.then(d=>d[m[1]]!=null?new Response(d[m[1]],{headers:{"Content-Type":"image/svg+xml"}}):of(u)).catch(()=>of(u))}return of(u,o)}})();
+
 /* الصوت: يُقرأ الملف بـ fetch ويُشغَّل من رابط blob، لأن إطار العرض لا يسمح بتشغيل الصوت من رابط الملف مباشرة */
 class SA{constructor(){this.a=new Audio();SA.all.push(this.a)}
 set src(u){this.u=u}get src(){return this.u}
@@ -816,7 +819,7 @@ addEventListener("pointerdown",()=>{const s="data:audio/wav;base64,UklGRiQAAABXQ
 {
 const DATA=__DATA__;
 const $=i=>document.getElementById(i),AR="٠١٢٣٤٥٦٧٨٩",ar=n=>String(n).replace(/\d/g,d=>AR[d]);
-const READY=new Set([67,...Array.from({length:37},(_,i)=>78+i)]);
+const READY=new Set([67,...Array.from({length:10},(_,i)=>68+i),...Array.from({length:37},(_,i)=>78+i)]);
 const COLN={jalala:["لفظ الجلالة","#044f28"],silent:["لا يُنطق","#939598"],short:["حركات قصيرة","#21409a"],long:["مد","#00a651"],sakin:["مقطع ساكن","#ed1c24"],tanween:["تنوين","#00aeef"],shadda:["شدة","#6a3c00"],wasl:["همزة وصل","#f7941d"],qamari:["لام قمرية","#231f20"],shamsi:["لام شمسية","#d5b700"],marbuta:["تاء مربوطة","#92278f"],maftuha:["تاء مفتوحة","#c77eb5"]};
 let ST={last:null,seen:{}};try{ST=Object.assign(ST,JSON.parse(localStorage.getItem("tahajji-app")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("tahajji-app",JSON.stringify(ST))}catch(e){}};
@@ -1029,7 +1032,7 @@ $("steps").onclick=e=>{const b=e.target.closest(".step");if(!b)return;if(b.datas
 
 function ladTitle(){const h=PM==="hif";$("lTit").textContent=h?"الحفظ":"التهجي";$("lSub").textContent=`${h?"الحفظ":"التهجي"} · ★ ${ar(NSTAR())} من ${ar(NSTEP())}`}
 /* سُلّم القراءة: تراكمي داخل الآية؛ تُتهجّى الكلمة الجديدة فقط ثم يُقرأ المقطع موصولًا */
-const LADY=new Set([67,...Array.from({length:37},(_,i)=>78+i)]),LADS={},KN={short:"حركات قصيرة",long:"مد",sakin:"مقطع ساكن",tanween:"تنوين",shadda:"شدة",jalala:"لفظ الجلالة","shamsi+":"لام شمسية","qamari+":"لام قمرية",maftuha:"تاء مفتوحة",marbuta:"تاء مربوطة",wasl:"همزة وصل",silent:"حرف لا يُنطق"};
+const LADY=new Set([67,...Array.from({length:10},(_,i)=>68+i),...Array.from({length:37},(_,i)=>78+i)]),LADS={},KN={short:"حركات قصيرة",long:"مد",sakin:"مقطع ساكن",tanween:"تنوين",shadda:"شدة",jalala:"لفظ الجلالة","shamsi+":"لام شمسية","qamari+":"لام قمرية",maftuha:"تاء مفتوحة",marbuta:"تاء مربوطة",wasl:"همزة وصل",silent:"حرف لا يُنطق"};
 const LORD=["short","long","sakin","tanween","shadda","wasl","qamari","shamsi","marbuta","maftuha","silent","jalala"];
 let mineB=null,mineAt=null;let LS=112,L=null,lA=0,lK=1,AC=null,lRun=0,lSrc=null,lEl=null,RATE=1,ECHO=true,QZ=null,mine=null,rec=null,LENS=null,PM="man";const AB={};
 ST.lad=ST.lad||{};ST.lz=ST.lz||{};
@@ -1687,7 +1690,7 @@ let ONB=0;
 const HCARDS={star:["نجم الحلقة","#b07d00"],itq:["حفظ متقن","#0b6b4b"],tj:["تلاوة مجوّدة","#21409a"],th:["تهجٍّ متقن","#00873f"],mw:["مواظب","#c76a00"],ah:["أحسنت، بارك الله فيك","#92278f"]};
 const CPTS={star:10,itq:5,tj:3,th:3,mw:3,ah:2};
 const ATN={p:"حاضر",l:"متأخر",a:"غائب",e:"مستأذن"},ATC={p:"#0b6b4b",l:"#b07d00",a:"#d23b2b",e:"#21409a"};
-const TGRP=["الفاتحة","جزء عم: من الناس إلى الضحى","جزء عم: من الليل إلى النبأ","جزء عم كاملًا","سورة الملك","مراجعة ما حفظه"];
+const TGRP=["الفاتحة","جزء عم: من الناس إلى الضحى","جزء عم: من الليل إلى النبأ","جزء عم كاملًا","سورة الملك","جزء تبارك كاملًا","مراجعة ما حفظه"];
 const WDN=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 ST.hf=Object.assign({cards:{},pts:0,tests:[],msgs:[],plan:null,att:{}},ST.hf||{});
 ST.tal=Object.assign({},ST.tal||{});
@@ -1966,7 +1969,7 @@ function setView(big){if(!BIGS.has(cur)||VBIG===big)return;if(!svgsF[cur]){if(!b
 
 
 /* أتعلّم وأتدرّب: رحلة السورة (المحطات) وتدريب الظواهر */
-function drawLearn(){const ids=[...Array.from({length:37},(_,i)=>78+i),67].filter(i=>READY.has(i));
+function drawLearn(){const ids=[...Array.from({length:37},(_,i)=>78+i),...Array.from({length:11},(_,i)=>67+i)].filter(i=>READY.has(i));
  $("lSur").innerHTML=ids.map(i=>{const[nm,n]=DATA.SN[i-1],t=(ST.trip||{})[i]||{},d=[1,2,3,4,5].filter(k=>t[k]).length;
   return `<button class="lsr" data-s="${i}"><span class="n">${ar(i)}</span><span class="nm"><b>سورة ${nm}</b><small>${ar(n)} آية</small></span><span class="lpr">${d?`${ar(d)} من ٥`:"ابدأ"}<i><em style="width:${d*20}%"></em></i></span></button>`}).join("")}
 $("lSur").onclick=e=>{const b=e.target.closest("[data-s]");if(b)openLearn(+b.dataset.s)};
@@ -1974,7 +1977,7 @@ document.querySelector("#learn .lseg").onclick=e=>{const b=e.target.closest("[da
 let LRN=null,LQ=false;
 async function openLearn(sid){await openSura(sid,"mushaf");if(SGS.has(sid)){LRN=sid;setPure(false);VBIGu=true;await segEnter(sid);try{drawTrip()}catch(e){}}}
 /* صفحة التعلّم: تُعرض الآيات المستهدفة فقط بخط كبير (تجربة على النبأ)، والطالب يحدّد البداية والنهاية */
-const SGS=new Set([67,...Array.from({length:37},(_,i)=>78+i)]);let SGV=null;
+const SGS=new Set([67,...Array.from({length:10},(_,i)=>68+i),...Array.from({length:37},(_,i)=>78+i)]);let SGV=null;
 function segDefault(sid,N){ST.seg=ST.seg||{};const n=hzNew();
  if(n&&n.s===sid)return[n.a0+1,n.a1+1,ST.hw&&ST.hw.sura===sid?"واجب المعلّم":"وِرد اليوم"];
  const v=ST.seg[sid];if(Array.isArray(v)&&v[0]>=1&&v[1]<=N&&v[0]<=v[1])return[v[0],v[1],"حيث توقفت"];return[1,Math.min(2,N),""]}
@@ -2017,7 +2020,7 @@ async function bigBuild(sid,af,at){if(af)return segBuild(sid,af,at);const x=awai
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${(y+LH*.35).toFixed(0)}" class="bigsv" role="img" aria-label="سورة ${ESC(DATA.SN[sid-1][0])} بخط كبير"><g transform="translate(0,0)">${out.join("")}</g></svg>`}
 $("bigB").onclick=()=>{VBIGu=!VBIG;if(SGS.has(cur)){if(VBIGu){segEnter(cur);return}LRN=null;segExit();setView(false);delete svgsF[cur];setPure(true);if(LZ)drawLens();return}setView(VBIGu);if(LZ)drawLens()};
 /* صفحات المصحف: صفحة واحدة في الشاشة كما في المصحف، وتُقلَّب */
-const PGS={"67":[562,563,564],"78":[582,583],"79":[583,584],"80":[584,585,586],"81":[586],"82":[587],"83":[587,588,589],"84":[589,590],"85":[590],"86":[591],"87":[591,592],"88":[592,593],"89":[593,594],"90":[594,595],"91":[595],"92":[595,596],"93":[596],"94":[596,597],"95":[597],"96":[597,598],"97":[598],"98":[598,599],"99":[599],"100":[599,600],"101":[600],"102":[600],"103":[601],"104":[601],"105":[601],"106":[602],"107":[602],"108":[602],"109":[603],"110":[603],"111":[603],"112":[604],"113":[604],"114":[604]};let PG=null;
+const PGS={"67":[562, 563, 564],"68":[564, 565, 566],"69":[566, 567, 568],"70":[568, 569, 570],"71":[570, 571],"72":[572, 573],"73":[574, 575],"74":[575, 576, 577],"75":[577, 578],"76":[578, 579, 580],"77":[580, 581],"78":[582,583],"79":[583,584],"80":[584,585,586],"81":[586],"82":[587],"83":[587,588,589],"84":[589,590],"85":[590],"86":[591],"87":[591,592],"88":[592,593],"89":[593,594],"90":[594,595],"91":[595],"92":[595,596],"93":[596],"94":[596,597],"95":[597],"96":[597,598],"97":[598],"98":[598,599],"99":[599],"100":[599,600],"101":[600],"102":[600],"103":[601],"104":[601],"105":[601],"106":[602],"107":[602],"108":[602],"109":[603],"110":[603],"111":[603],"112":[604],"113":[604],"114":[604]};let PG=null;
 function pgInit(sid,startPage){if(VBIG)return;const sv=$("pg").querySelector("svg");if(!sv)return;const gs=[...sv.querySelectorAll(".pgx")],W=sv.viewBox.baseVal.width;
  const bx=gs.map(g=>({p:+g.dataset.p,y:+g.dataset.y,h:+g.dataset.h})),H=Math.max(...bx.map(b=>b.h));
  PG={sid,sv,gs,bx,W,H,i:0};sv.style.overflow="hidden";
@@ -2036,7 +2039,7 @@ function pgSpread(){const F=$("pgF");if(!F)return;F.hidden=true;F.innerHTML="";$
  if(!PG||!SPRQ.matches||VBIG||$("sura").classList.contains("learn"))return;
  const p=PG.bx[PG.i].p,q=p%2?p+1:p-1,k=PG.bx.findIndex(b=>b.p===q);
  if(k>=0){const{sv,gs,W,H}=PG,b=PG.bx[k],c=sv.cloneNode(false);c.setAttribute("viewBox",`0 ${b.y} ${W} ${H}`);c.style.overflow="hidden";c.removeAttribute("id");
-  [...sv.children].forEach(n=>{if(n.classList&&n.classList.contains("pgx")){if(n===gs[k]){const g=n.cloneNode(true);g.style.display="";c.appendChild(g)}}else c.appendChild(n.cloneNode(true))});F.appendChild(c)}
+  [...sv.childNodes].forEach(n=>c.appendChild(n.cloneNode(true)));const cg=[...c.querySelectorAll(".pgx")];cg.forEach((g,i)=>g.style.display=i===k?"":"none");c.querySelectorAll(".wd.on,.wd.play").forEach(g=>g.classList.remove("on","play"));F.appendChild(c)}
  else{const u=pgImgOf(q);if(!u||!pgTo(q))return;F.innerHTML=`<img src="${u}" alt="">`}
  F.dataset.d=q>p?1:-1;F.setAttribute("aria-label",`الصفحة ${ar(q>=582?q-580:q)}، اضغط لتنتقل إليها`);
  if(p%2){$("pg").style.order="0";F.style.order="1"}else{$("pg").style.order="1";F.style.order="0"}
@@ -2175,6 +2178,7 @@ go("home");
  .pgF{display:block;margin:8px 0 0;cursor:pointer;background:#fff;position:relative}
  .pgF img,.pgF svg{display:block;height:calc(100vh / var(--z,1) - 236px);width:auto}
  .pgF:hover{outline:2px solid #c9a227}
+ .pgF:has(svg){border:2px solid var(--g);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--gold);border-radius:6px;padding:8px}
 }
 .pgF[hidden]{display:none!important}
 @media (min-width:1600px) and (min-height:760px){:root{--z:1.2}}

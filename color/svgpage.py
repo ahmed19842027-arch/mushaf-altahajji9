@@ -14,20 +14,91 @@ _blob = hb.Blob.from_file_path(FONT); _face = hb.Face(_blob); HBF = hb.Font(_fac
 TT = TTFont(FONT); GS = TT.getGlyphSet(); ORDER = TT.getGlyphOrder(); UPEM = TT['head'].unitsPerEm
 
 def char_kinds(word):
-    """kind for every character of the original word string"""
+    """kind for every character of the original word string, then the colour rules of the printed Mushaf al-Tahajji"""
     us = units(word, 0, 0)[0]
-    kinds_of_unit = {}
-    for kind, seg in word_units(us):
-        for u in seg: kinds_of_unit[id(u)] = kind
-    out = []; ui = -1; cur = None
+    W = word_units(us)
+    kinds_of_unit = {}; seg_of_unit = {}
+    for si, (kind, seg) in enumerate(W):
+        for u in seg: kinds_of_unit[id(u)] = kind; seg_of_unit[id(u)] = si
+    out = []; segi = []; base = []; ui = -1; cur = None
     chars = list(word)
     for k, c in enumerate(chars):
-        if c in WAQF: out.append('waqf'); continue
+        if c in WAQF: out.append('waqf'); segi.append(-1); base.append(None); continue
         if isbase(c) or (c == '\u0640' and '\u0654' in chars[k+1:k+3]):
             ui += 1; cur = us[ui] if ui < len(us) else cur
         kind = kinds_of_unit.get(id(cur), 'short') if cur is not None else 'short'
         if kind == 'maftuha+tanween': kind = 'tanween' if c in TANS else 'maftuha'
-        out.append(kind)
+        out.append(kind); segi.append(seg_of_unit.get(id(cur), -1) if cur is not None else -1); base.append(ui)
+    return book_rules(word, chars, out, segi, base, W)
+
+SHD_, MAD_, DAG_ = '\u0651', '\u0653', '\u0670'
+IQL = re.compile('[\u064e\u064f\u0650][\u06e2\u06ed]')
+def book_rules(word, ch, out, segi, base, W):
+    """the printed book's colours where they differ from the syllable units (approved by the author):
+    madd after a shadda is green, the alif of a tanween after a shadda is sky blue, iqlab tanween is sky blue,
+    a final taa after a closed syllable is the open-taa pink, and the lam of «ال» after «لِ» is qamari black."""
+    n = len(ch); bare = re.sub('[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]', '', word)
+    # special words (approved one by one)
+    if word.startswith('\u0646\u0653') and len(bare) == 1: return ['long' if k != 'waqf' else k for k in out]   # نٓ
+    if bare.endswith('بأييكم'):
+        i = word.index('\u064a'); out[i] = 'silent'; return out
+    if word.startswith('قَوَارِيرَا\u06e0'): out[word.index('\u06e0') - 1] = 'long'; out[word.index('\u06e0')] = 'long'; return out
+    mY = re.search('\u0640(?=[\u0650\u06e7]{2})', word)
+    if mY:
+        i = mY.start()
+        for j in range(i, n):
+            if ch[j] == '\u064a': break
+            out[j] = 'short'
+    letters = [j for j in range(n) if isbase(ch[j]) and out[j] != 'waqf']
+    def marks(j):
+        k = j + 1; m = []
+        while k < n and not isbase(ch[k]) and ch[k] != '\u0640': m.append(k); k += 1
+        return m
+    for si, (kind, seg) in enumerate(W):
+        J = [j for j in range(n) if segi[j] == si]
+        if not J: continue
+        txt = ''.join(ch[j] for j in J)
+        # C. iqlab tanween
+        iq = [j for j in J if isbase(ch[j]) and any(ch[k] in '\u06e2\u06ed' for k in marks(j)) and any(ch[k] in '\u064e\u064f\u0650' for k in marks(j))]
+        if iq:
+            if kind == 'shadda':
+                for j in iq:
+                    for k in marks(j):
+                        if ch[k] in '\u064e\u064f\u0650\u06e2\u06ed': out[k] = 'tanween'
+            else:
+                for j in J: out[j] = 'tanween'
+            continue
+        if kind == 'shadda':
+            Lj = [j for j in J if isbase(ch[j])]
+            shj = [j for j in Lj if SHD_ in ''.join(ch[k] for k in marks(j))]
+            if shj:
+                s0 = shj[-1]; sm = ''.join(ch[k] for k in marks(s0))
+                after = [j for j in Lj if j > s0]
+                if set(sm) & set(TANS):   # B. tanween after a shadda: its mark and its alif / alif maqsura are sky blue
+                    for k in marks(s0):
+                        if ch[k] in TANS: out[k] = 'tanween'
+                    for j in after:
+                        out[j] = 'tanween'
+                        for k in marks(j): out[k] = 'tanween'
+                else:                     # A. madd after a shadda: the madd letter is green
+                    for j in after:
+                        out[j] = 'long'
+                        for k in marks(j): out[k] = 'long'
+                    if DAG_ in sm:
+                        for k in marks(s0):
+                            if ch[k] in (DAG_, MAD_): out[k] = 'long'
+    # D. final taa after a closed syllable or a shadda: open-taa pink
+    if letters:
+        lj = letters[-1]
+        if ch[lj] == 'ت' and out[lj] == 'short' and len(W) >= 2 and W[-2][0] in ('sakin', 'shadda'):
+            out[lj] = 'maftuha'
+            for k in marks(lj): out[k] = 'maftuha'
+    # E. lam of «ال» after the prefix «لِ» (no hamzat wasl written): qamari black
+    m = re.match('^([\u0648\u0641]?\u0644[\u0650\u0651]+)(\u0644\u06e1)', word)
+    if m:
+        j = m.start(2); out[j] = 'qamari'; out[j + 1] = 'qamari'
+        for k in range(0, j):
+            if out[k] == 'sakin': out[k] = 'short'
     return out
 
 # Mushaf al-Tahajji writes every tanween stacked; the Madani text marks idgham/ikhfa tanween with staggered forms.

@@ -132,9 +132,9 @@ try:
     last = E("document.getElementById('pgN').textContent")
     nxd = E("(b=>b.disabled||b.hidden||getComputedStyle(b).opacity<.5||getComputedStyle(b).visibility==='hidden')(document.getElementById('pgNx'))")
     rec('C05', 'تقليب الصفحات', 'زر «التالي» معطّل أو مخفي في آخر صفحة (الناس)', nxd, f'الصفحة {last}')
-    openS(78); E("document.getElementById('pgPv').click()"); pg.wait_for_timeout(400)
+    openS(67); E("document.getElementById('pgPv').click()"); pg.wait_for_timeout(400)
     pvd = E("(b=>b.disabled||b.hidden||getComputedStyle(b).opacity<.5||getComputedStyle(b).visibility==='hidden')(document.getElementById('pgPv'))")
-    rec('C06', 'تقليب الصفحات', 'زر «السابق» معطّل في أول صفحة (النبأ)', pvd, E("document.getElementById('pgN').textContent"))
+    rec('C06', 'تقليب الصفحات', 'زر «السابق» معطّل في أول صفحة ملوّنة (الملك)', pvd, E("document.getElementById('pgN').textContent"))
     # swipe
     p0 = E("document.getElementById('pgN').textContent")
     bx = pg.locator('#pg').bounding_box(); y = bx['y'] + 200
@@ -162,7 +162,7 @@ try:
         sc = E("[...document.querySelectorAll('section.scr')].find(x=>!x.hidden)")
         txt = E("(()=>{const f=document.querySelector('iframe');return ([...document.querySelectorAll('section.scr')].find(x=>x.getClientRects().length)||{innerText:''}).innerText.length+(f?1000:0)})()")
         rec(tid, 'التبويبات', f'تبويب «{"المعجم" if go=="dict" else "الظواهر"}» يفتح بمحتوى', txt > 100, txt); shot(f'04_{go}')
-    nav('home'); E("document.getElementById('trN').click()"); pg.wait_for_timeout(1200)
+    E("window.__t.openSura(112,'mushaf')"); pg.wait_for_timeout(1500); E("document.getElementById('trN').click()"); pg.wait_for_timeout(1200)
     rec('E03', 'الترتيل', 'زر الترتيل يفتح لوحة الاختيار', vis('#trBar'))
     shot('05_tarteel')
     nb = len(pg.bad); E("(document.getElementById('trSt')||{click(){}}).click()"); pg.wait_for_timeout(2500)
