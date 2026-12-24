@@ -154,9 +154,10 @@ def book_rules(word, ch, out, segi, base, W):
                 for m2 in range(k + 1, j): out[m2] = 'sakin'
     # K. (the author, one rule for all) a word-final open taa is always pink, whatever its vowel;
     #    its fatha, damma or kasra takes the vowel's own colour (short: blue), tanween sky blue, sukun red (G)
-    if letters and ch[letters[-1]] == 'ت':
+    #    the same for a closing taa marbuta: its body stays purple, its vowel takes the vowel's colour
+    if letters and ch[letters[-1]] in 'تة':
         lj = letters[-1]
-        out[lj] = 'maftuha'
+        out[lj] = 'maftuha' if ch[lj] == 'ت' else 'marbuta'
         for k in marks(lj):
             if ch[k] in '\u064e\u064f\u0650': out[k] = 'short'
             elif ch[k] in TANS: out[k] = 'tanween'
