@@ -304,7 +304,7 @@ body.tron .pgnav{display:none!important}body.touring #lensAct,body.touring .trip
    <div class="lzTour" id="lzTour" hidden><p id="lzTT"></p><div><button class="chip" id="lzTP">السابقة</button><button class="chip go" id="lzTN">التالية</button></div></div>
    <div class="lensAct" id="lensAct" hidden><button class="chip" id="lzT"></button><button class="chip" id="lzL">التهجي بها</button><button class="chip" id="lzQ">اختبر نفسك</button></div>
   </div>
-  <div class="pgbar" id="pgbar"><button class="ib pgb" id="pgPv" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span id="pgN"></span><button class="ib pgb" id="pgNx" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <div class="pgbar" id="pgbar"><button class="ib pgb" id="pgPv" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span class="pgmid"><span id="pgN"></span><button class="lensB dskB" id="sprB" aria-pressed="false" title="عرض صفحة واحدة أو صفحتين"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg><span id="sprBt">صفحة واحدة</span></button><button class="lensB dskB" id="navB" aria-pressed="false" title="إخفاء القائمة الجانبية لتكبير المصحف"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg><span id="navBt">إخفاء القائمة</span></button></span><button class="ib pgb" id="pgNx" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <div class="segbar" id="segBar" hidden><button class="ib pgb" id="segPv" aria-label="الآيات السابقة"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span class="segm"><span class="segr"><label>من<select id="segF" aria-label="من الآية"></select></label><label>إلى<select id="segE" aria-label="إلى الآية"></select></label></span><small id="segT" hidden></small></span><button class="ib pgb" id="segNx" aria-label="الآيات التالية"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <div class="spr" id="spr"><div class="page" id="pg"><p class="mut" style="text-align:center">جارٍ تحميل السورة…</p></div><div class="pgF" id="pgF" hidden role="button" tabindex="0" aria-label="الصفحة المقابلة"></div></div>
   
@@ -895,7 +895,7 @@ $("cont").onclick=()=>{const r=readPos();if(r.t==="lad"||(LADY.has(r.s)&&r.fresh
 
 /* السور */
 let filt="amma";
-const SNIMG=new Set([...Array.from({length:66},(_,i)=>1+i),...Array.from({length:10},(_,i)=>68+i),...Array.from({length:37},(_,i)=>78+i)]),SNI=(sid,cls)=>SNIMG.has(sid)?`<img class="sni ${cls||""}" src="${sid>=68&&sid<=77?`img/sn29.svg#n${sid}`:sid>=2&&sid<=66?`img/snq.svg#n${sid}`:`img/sn/${sid}.png`}" alt="سورة ${DATA.SN[sid-1][0]}">`:"سورة "+DATA.SN[sid-1][0];
+const SNIMG=new Set([...Array.from({length:67},(_,i)=>1+i),...Array.from({length:10},(_,i)=>68+i),...Array.from({length:37},(_,i)=>78+i)]),SNI=(sid,cls)=>SNIMG.has(sid)?`<img class="sni ${cls||""}" src="${sid>=68&&sid<=77?`img/sn29.svg#n${sid}`:sid>=2&&sid<=66?`img/snq.svg#n${sid}`:`img/sn/${sid}.png`}" alt="سورة ${DATA.SN[sid-1][0]}">`:"سورة "+DATA.SN[sid-1][0];
 function AYC(n){return n===1?"آية واحدة":n===2?"آيتان":n<=10?ar(n)+" آيات":ar(n)+" آية"}
 /* فهرس القرآن كاملًا: صفحة أول السورة وآخرها، وأول صفحة في كل جزء (مصحف المدينة) */
 const QSR=[[1,1],[2,49],[50,76],[76,106],[106,127],[128,150],[151,176],[177,186],[187,207],[207,221],[221,235],[235,248],[249,255],[255,261],[262,267],[267,281],[282,293],[293,304],[305,312],[312,321],[322,331],[331,341],[341,349],[349,359],[359,366],[366,376],[376,385],[385,396],[396,404],[404,410],[411,414],[414,417],[417,427],[428,434],[434,440],[440,445],[445,452],[452,458],[458,467],[467,476],[477,482],[483,489],[489,495],[496,498],[498,502],[502,506],[506,510],[511,515],[515,517],[518,520],[520,523],[523,525],[525,528],[528,531],[531,534],[534,537],[537,541],[542,545],[545,548],[548,551],[551,552],[553,554],[554,555],[555,557],[557,559],[560,561],[562,564],[564,566],[566,568],[568,570],[570,571],[572,573],[574,575],[575,577],[577,578],[578,580],[580,581],[582,583],[583,584],[584,586],[586,586],[587,587],[587,589],[589,590],[590,590],[591,591],[591,592],[592,593],[593,594],[594,595],[595,595],[595,596],[596,596],[596,597],[597,597],[597,598],[598,598],[598,599],[599,599],[599,600],[600,600],[600,600],[601,601],[601,601],[601,601],[602,602],[602,602],[602,602],[603,603],[603,603],[603,603],[604,604],[604,604],[604,604]],QJP=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
@@ -2048,7 +2048,7 @@ function pgShow(i,dir){if(!PG)return;const{sv,gs,bx,W,H}=PG;PG.i=i;const b=bx[i]
 const SPRQ=matchMedia("(min-width:1280px) and (min-height:600px)");
 const pgImgOf=p=>p>=582&&p<=604?`pg/${p-580}.webp`:null;
 function pgSpread(){const F=$("pgF");if(!F)return;F.hidden=true;F.innerHTML="";$("pg").style.order="";F.style.order="";
- if(!PG||!SPRQ.matches||VBIG||$("sura").classList.contains("learn"))return;
+ if(!PG||!SPRQ.matches||VBIG||ST.one||$("sura").classList.contains("learn"))return;
  const p=PG.bx[PG.i].p,q=p%2?p+1:p-1,k=PG.bx.findIndex(b=>b.p===q);
  if(k>=0){const{sv,gs,W,H}=PG,b=PG.bx[k],c=sv.cloneNode(false);c.setAttribute("viewBox",`0 ${b.y} ${W} ${H}`);c.style.overflow="hidden";c.removeAttribute("id");
   [...sv.childNodes].forEach(n=>c.appendChild(n.cloneNode(true)));const cg=[...c.querySelectorAll(".pgx")];cg.forEach((g,i)=>g.style.display=i===k?"":"none");c.querySelectorAll(".wd.on,.wd.play").forEach(g=>g.classList.remove("on","play"));F.appendChild(c)}
@@ -2059,6 +2059,13 @@ function pgSpread(){const F=$("pgF");if(!F)return;F.hidden=true;F.innerHTML="";$
 function pgFgo(){const F=$("pgF");if(F.hidden||!PG)return;const d=+F.dataset.d;const p=PG.bx[PG.i].p,q=p+d,t=pgTo(q);if(!t)return;if(t.k!=null){pgShow(t.k,0);return}openSura(t.s,"mushaf",q)}
 $("pgF").addEventListener("click",pgFgo);$("pgF").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pgFgo()}});
 SPRQ.addEventListener&&SPRQ.addEventListener("change",()=>pgSpread());
+/* زرّا سطح المكتب: صفحة واحدة أو صفحتان، وإخفاء القائمة الجانبية؛ يُحفظ اختيار القارئ */
+function dskApply(){document.body.classList.toggle("navoff",!!ST.navoff);$("sura").classList.toggle("one",!!ST.one);
+ $("navB").setAttribute("aria-pressed",!!ST.navoff);$("navBt").textContent=ST.navoff?"إظهار القائمة":"إخفاء القائمة";
+ $("sprB").setAttribute("aria-pressed",!!ST.one);$("sprBt").textContent=ST.one?"صفحتان":"صفحة واحدة"}
+$("navB").onclick=()=>{ST.navoff=!ST.navoff;save();dskApply()};
+$("sprB").onclick=()=>{ST.one=!ST.one;save();dskApply();pgSpread()};
+dskApply();
 function pgTo(p){if(!PG)return null;const k=PG.bx.findIndex(b=>b.p===p);if(k>=0)return{k};const RL=[...READY].filter(s=>PGS[s]&&PGS[s].includes(p)).sort((a,b)=>a-b);if(!RL.length)return null;return{s:p>PG.bx[PG.i].p?RL[0]:RL[RL.length-1],p}}
 function pgGo(d){if(!PG)return;const p0=PG.bx[PG.i].p;let t=null;
  if(!$("pgF").hidden){const o=p0%2?p0:p0-1;t=d>0?(pgTo(o+2)||pgTo(o+3)):(pgTo(o-1)||pgTo(o-2))}else t=pgTo(p0+d);if(!t)return;if(t.k!=null){pgShow(t.k,d);return}openSura(t.s,"mushaf",t.p).then(()=>{const c=$("pg");c.classList.remove("flipL","flipR");void c.offsetWidth;c.classList.add(d>0?"flipL":"flipR")})}
@@ -2199,6 +2206,15 @@ go("home");
 }
 @media (min-width:1280px) and (min-height:600px){
  #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg,.pgF img,.pgF svg{height:max(calc(100vh / var(--z,1) - 236px),calc((100vw / var(--z,1) - 400px) / 2 / .74))}
+}
+/* سطح المكتب: إخفاء القائمة الجانبية في المصحف، وعرض صفحة واحدة بعرض الشاشة */
+.dskB{display:none}.pgmid{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}.pgmid .dskB{height:36px;padding:0 12px;font-size:14px}
+@media (min-width:1024px){
+ .dskB{display:inline-flex}
+ body.navoff:has(#sura:not([hidden])) nav.tabs{display:none!important}
+ body.navoff>#sura{right:0!important}
+ #sura.one:not(.learn) .spr{display:block}
+ #sura.one:not(.learn) #pg:not(.big) svg{width:min(100%,1500px)!important;height:auto!important;max-width:100%}
 }
 /* صفحتا كتاب المؤلف المتقابلتان بالحجم نفسه: لا إطار إضافي حول صورة الصفحة المقابلة */
 .pgF:has(image),.pgF:has(img){border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important}

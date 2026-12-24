@@ -58,6 +58,13 @@ for s, a, ws in V:
         L[c].append(e)
         if (s, a) == (6, 124) and i > 0 and isjal(ws[i-1]):     # رُسُلُ ٱللَّهِ ۘ ٱللَّهُ أَعۡلَمُ
             L[('f', 5)].append([s, a, i + 1, wid(w), ni('لام لفظ الجلالة مفخّمة إذا ابتُدئ به بعد الوقف على «رُسُلُ ٱللَّهِ»، ومرقّقة إذا وُصل بها'), -1, -1])
+# a verse that opens with the name, read joined to the verse before it that ends in tanween (أَحَدٌ ۝ ٱللَّهُ): ترقيق
+for k in range(1, len(V)):
+    s, a, ws = V[k]; ps, pa, pws = V[k-1]
+    if ps != s or not ws or not isjal(ws[0]) or SK(ws[0]).replace('ٱ', 'ا')[:1] != 'ا': continue
+    p2 = re.sub('[\u06d6-\u06ed]', '', pws[-1]); last = p2[-1]; prev = p2[-2] if len(p2) > 1 else ''
+    if last in '\u064b\u064c\u064d' or (last == 'ا' and prev == '\u064b'):
+        L[('r', 4)].append([s, a, 1, wid(pws[-1]), ni('لام لفظ الجلالة مرقّقة: بعد التنوين، عند وصل الآية بالتي قبلها'), wid(ws[0]), -1])
 cnt = lambda lst: {str(k): v for k, v in sorted(collections.Counter(e[0] for e in lst).items())}
 ch = TJ['T'][8]; old = ch['r'][2]
 assert old['t'] == 'لفظ الجلالة', old['t']
