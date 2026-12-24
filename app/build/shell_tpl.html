@@ -1358,6 +1358,7 @@ function lensMark(w,k){const us=[...w.querySelectorAll("use")],cl=u=>(u.getAttri
  us.forEach((u,i)=>{if(cl(u)!=="k-"+k)return;on.push(u);
   if(k==="shamsi"){for(let j=i-1;j>=0&&cl(us[j])==="k-shadda";j--)on.push(us[j]);for(let j=i+1;j<us.length&&cl(us[j])==="k-shadda";j++)on.push(us[j])}});
  if(on.length&&(k==="shamsi"||k==="qamari"))us.forEach(u=>{if(cl(u)==="k-wasl")on.push(u)});
+ if(on.some(u=>u.classList.contains("g-al"))&&(k==="shamsi"||k==="shadda"||k==="wasl"))us.forEach(u=>{if(u.classList.contains("g-al"))on.push(u)});
  on.forEach(u=>u.classList.add("lzk"));return on.length>0}
 function applyLens(){const g=$("pg");g.classList.toggle("lens",!!LZ);g.querySelectorAll("use.lzk").forEach(u=>u.classList.remove("lzk"));g.querySelectorAll(".wd").forEach(w=>w.classList.toggle("hasL",!!LZ&&!w.classList.contains("os")&&lensMark(w,LZ)));
  lzSt.textContent=LZ?`#pg.lens use:not(.lzk){fill:transparent!important}#pg.lens .wd rect{fill:transparent!important}`:"";
@@ -2109,7 +2110,7 @@ $("tpPause").onclick=()=>{tpPaused=!tpPaused;$("tpPause").textContent=tpPaused?"
 window.__rec={get:()=>RECL,draw:()=>drawRec()};
 $("tpEnd").onclick=()=>{tpOn=false;clearTimeout(tpT);$("tp").hidden=true};
 
-window.__t={hfRecv,drawHifz,save,today,openSura,go,st:()=>ST};
+window.__t={hfRecv,drawHifz,save,today,openSura,go,st:()=>ST,lens:k=>{LZ=k;applyLens()}};
 window.app={tab:t=>go(t==="train"?"path":t==="mushaf"?"suras":t),openSura:k=>openSura(k==="mulk"?67:112,"mushaf"),openWord:w=>{show("mujam");whenReady(frame("mujam"),x=>x.findWord(w))}};
 go("home");
 }

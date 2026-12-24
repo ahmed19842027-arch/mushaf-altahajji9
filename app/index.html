@@ -35,8 +35,6 @@ nav.tabs{position:relative;z-index:30;background:#0b6b4b!important;border-top:0!
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#044f28">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="مصحف التهجي">
 </head>
 <body>
 <div class="main" id="main">
@@ -1363,6 +1361,7 @@ function lensMark(w,k){const us=[...w.querySelectorAll("use")],cl=u=>(u.getAttri
  us.forEach((u,i)=>{if(cl(u)!=="k-"+k)return;on.push(u);
   if(k==="shamsi"){for(let j=i-1;j>=0&&cl(us[j])==="k-shadda";j--)on.push(us[j]);for(let j=i+1;j<us.length&&cl(us[j])==="k-shadda";j++)on.push(us[j])}});
  if(on.length&&(k==="shamsi"||k==="qamari"))us.forEach(u=>{if(cl(u)==="k-wasl")on.push(u)});
+ if(on.some(u=>u.classList.contains("g-al"))&&(k==="shamsi"||k==="shadda"||k==="wasl"))us.forEach(u=>{if(u.classList.contains("g-al"))on.push(u)});
  on.forEach(u=>u.classList.add("lzk"));return on.length>0}
 function applyLens(){const g=$("pg");g.classList.toggle("lens",!!LZ);g.querySelectorAll("use.lzk").forEach(u=>u.classList.remove("lzk"));g.querySelectorAll(".wd").forEach(w=>w.classList.toggle("hasL",!!LZ&&!w.classList.contains("os")&&lensMark(w,LZ)));
  lzSt.textContent=LZ?`#pg.lens use:not(.lzk){fill:transparent!important}#pg.lens .wd rect{fill:transparent!important}`:"";
@@ -2114,7 +2113,7 @@ $("tpPause").onclick=()=>{tpPaused=!tpPaused;$("tpPause").textContent=tpPaused?"
 window.__rec={get:()=>RECL,draw:()=>drawRec()};
 $("tpEnd").onclick=()=>{tpOn=false;clearTimeout(tpT);$("tp").hidden=true};
 
-window.__t={hfRecv,drawHifz,save,today,openSura,go,st:()=>ST};
+window.__t={hfRecv,drawHifz,save,today,openSura,go,st:()=>ST,lens:k=>{LZ=k;applyLens()}};
 window.app={tab:t=>go(t==="train"?"path":t==="mushaf"?"suras":t),openSura:k=>openSura(k==="mulk"?67:112,"mushaf"),openWord:w=>{show("mujam");whenReady(frame("mujam"),x=>x.findWord(w))}};
 go("home");
 }
@@ -2194,5 +2193,6 @@ go("home");
  body>.scr{right:216px!important}
 }
 </style>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
 </html>

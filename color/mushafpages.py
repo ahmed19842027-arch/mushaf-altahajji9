@@ -4,7 +4,7 @@
 import json, sys, re
 sys.path.insert(0, '/home/claude/color')
 import svgpage as S
-from svgpage import shape, char_kinds, _run, ar, gpath, ORDER, MARK_RATIO, clip, UPEM, COL
+from svgpage import shape, char_kinds, tag_al, _run, ar, gpath, ORDER, MARK_RATIO, clip, UPEM, COL
 
 LAY = '/home/claude/layout/QPC2/page-{:03d}.json'
 q = json.load(open('/home/claude/q/package/dist/quran.json'))
@@ -42,7 +42,7 @@ def item(loc):
     sid, a, i = map(int, loc.split(':'))
     W = S_CACHE.setdefault(sid, words_of(sid))
     w = W[a][i-1]
-    g, adv = shape(w, char_kinds(w))
+    g, adv = shape(w, tag_al(w, char_kinds(w)))
     end = a if i == len(W[a]) else None
     return ['w', g, adv * SIZE / UPEM, w, loc, end]
 
@@ -120,7 +120,7 @@ def draw_basmala(out, y, width):
     ws = q[0]['verses'][0]['text'].split()
     its = []
     for w in ws:
-        g, adv = shape(w, char_kinds(w)); its.append(['b', g, adv * SIZE / UPEM, w])
+        g, adv = shape(w, tag_al(w, char_kinds(w))); its.append(['b', g, adv * SIZE / UPEM, w])
     x = (width + natural(its)) / 2; s = SIZE / UPEM
     for it in its:
         x -= it[2]

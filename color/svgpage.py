@@ -31,6 +31,24 @@ def char_kinds(word):
         out.append(kind); segi.append(seg_of_unit.get(id(cur), -1) if cur is not None else -1); base.append(ui)
     return book_rules(word, chars, out, segi, base, W)
 
+def tag_al(word, ks):
+    """ٱل + a sun letter or a doubled lam is one syllable (ٱلنَّ، ٱلَّ): its characters carry the class g-al,
+    so the shadda lens and the sun-lam lens both show the whole syllable in its own colours"""
+    m = re.search('\u0671\u0644', word)
+    if not m: return ks
+    j0, jl = m.start(), m.start() + 1
+    n = len(word); grp = [j0, jl]; k = jl + 1
+    while k < n and not isbase(word[k]): grp.append(k); k += 1
+    if ks[jl] == 'shamsi':
+        if k < n: grp.append(k); k += 1
+        while k < n and not isbase(word[k]): grp.append(k); k += 1
+    elif ks[jl] != 'shadda':
+        return ks
+    ks = list(ks)
+    for j in grp:
+        if ks[j] and ks[j] != 'waqf': ks[j] = ks[j] + ' g-al'
+    return ks
+
 SHD_, MAD_, DAG_ = '\u0651', '\u0653', '\u0670'
 IQL = re.compile('[\u064e\u064f\u0650][\u06e2\u06ed]')
 def book_rules(word, ch, out, segi, base, W):
