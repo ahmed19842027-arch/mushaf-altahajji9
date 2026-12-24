@@ -160,7 +160,7 @@ def surah_file(sid, width):
             elif l['type'] == 'basmala': draw_basmala(out, y, width)
             else: draw_line(out, line_items(l), y, width)
         y += LH * 0.45
-        pn = ar(p - 580 if p >= 582 else p);  # juz Amma: the page numbers of the author's mushaf (2–24)
+        pn = ar(p)  # Madinah mushaf page numbers throughout
         g = sorted(_run(pn, {'liga': False}), key=lambda t: t[0].cluster); ds = SIZE * 0.55 / UPEM
         tw = sum(ps.x_advance for _, ps in g) * ds; dx = (width - tw) / 2
         for info, ps in g:
@@ -190,3 +190,87 @@ if __name__ == '__main__':
         open(f'/home/claude/app/s/{sid}.svg', 'w').write(surah_file(sid, width))
         print(sid, end=' ', flush=True)
     print()
+
+
+# ---------------------------------------------------------------------------
+# Book-frame pages (approved 24 Dec 2026): each Juz Tabarak page sits in the frame of the author's
+# printed mushaf (cut from his Juz Amma pages), with the sura tab, the juz tab, the juz/hizb margin box,
+# the decorated sura banner with «ترتيبها / آياتها», the book's verse marker and the Madinah page number.
+import json as _json
+from fontTools.ttLib import TTFont as _TT
+from fontTools.pens.svgPathPen import SVGPathPen as _SP
+PW, PH = 1313, 2080                       # the book page
+TX0, TX1 = 120, 1193                      # text box (page px)
+BASE0, LSTEP = 205, 125.6                 # baseline of line 1 and line step (page px)
+_MK = _json.load(open('/home/claude/frame/marker.d.json'))
+_DF = _TT('/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf'); _DGS = _DF.getGlyphSet(); _DCM = _DF.getBestCmap()
+_DUP = _DF['head'].unitsPerEm; _DP = {}
+def digits(out, txt, cx, cy, h, fill='#1f1f1f'):
+    """Arabic-Indic digits drawn as paths, centred on (cx, cy), cap height h (page px)"""
+    s = h / (_DUP * 0.68); names = [_DCM[ord(c)] for c in txt]
+    tw = sum(_DGS[n].width for n in names) * s; x = cx - tw / 2
+    for n in names:
+        if n not in _DP:
+            p = _SP(_DGS); _DGS[n].draw(p); _DP[n] = p.getCommands()
+        out.append(f'<path d="{_DP[n]}" transform="translate({x:.1f},{cy + h/2:.1f}) scale({s:.4f},{-s:.4f})" fill="{fill}"/>')
+        x += _DGS[n].width * s
+def utext(out, txt, cx, cy, h, maxw=None, colored=True):
+    """Uthmani text (KFGQPC), coloured by the book rules, centred; h = nominal font size in px"""
+    ws = txt.split(); s = h / UPEM; items = []
+    for w in ws:
+        g, adv = shape(w, tag_al(w, char_kinds(w)) if colored else None); items.append((g, adv * s))
+    sp = 0.24 * h; tw = sum(a for _, a in items) + sp * (len(items) - 1)
+    if maxw and tw > maxw:
+        f = maxw / tw; s *= f; sp *= f; items = [(g, a * f) for g, a in items]; tw = maxw
+    x = cx + tw / 2; y = cy + h * 0.28 * (s * UPEM / h)
+    for g, aw in items:
+        x -= aw
+        for name, gx, gy, k, parts, gadv in g:
+            k = (k or '').split(' ')[0]
+            cls = f' class="k-{k}"' if colored and k and k != 'waqf' else ' fill="#231f20"'
+            out.append(f'<use href="#{gpath(name)}" transform="translate({x + gx*s:.1f},{y - gy*s:.1f}) scale({s:.4f},{-s:.4f})"{cls}/>')
+        x -= sp
+JUZ29 = 'ٱلۡجُزۡءُ ٱلتَّاسِعُ وَٱلۡعِشۡرُونَ'
+def ayas_of(sid): return len(q[sid - 1]['verses'])
+def draw_banner(out, sid, y, width, s):
+    bw, bh = 1116 / s, 138 / s; bx = (width - bw) / 2; by = y - 10 / s - bh / 2
+    out.append(f'<g class="sh" data-s="{sid}"><image href="img/bnr.webp" x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}"/>')
+    sub = []
+    utext(sub, UNAMES.get(sid, 'سُورَةُ ' + NAMES[sid]), 558, 66, 84, maxw=430)
+    digits(sub, ar(sid), 980, 94, 22); digits(sub, ar(ayas_of(sid)), 133, 94, 22)
+    out.append(f'<g transform="translate({bx:.1f},{by:.1f}) scale({1/s:.5f})">{"".join(sub)}</g></g>')
+def framed_file(sid):
+    global MARK_RATIO
+    S.PATHS.clear(); S.CLIPS.clear(); S.IDS.clear(); _DP.clear()
+    MARK_RATIO = 74 / 60
+    allp = [p for s2 in range(67, 78) for p in pages_of(s2)]
+    width = text_width(sorted(set(allp))); s = (TX1 - TX0) / width
+    out = []; pages = pages_of(sid)
+    for k, p in enumerate(pages):
+        y0 = k * PH; L = load(p)
+        first = next(int(w['location'].split(':')[0]) for l in L for w in l.get('words', []))
+        hdr = [int(l['surah']) for l in L if l['type'] == 'surah-header']
+        top = first if not (L[0]['type'] == 'surah-header') else int(L[0]['surah'])
+        out.append(f'<g class="pgx" data-p="{p}" data-y="{y0}" data-h="{PH}"><g transform="translate(0,{y0})">'
+                   f'<image href="img/frm.webp" x="0" y="0" width="{PW}" height="{PH}"/>')
+        utext(out, UNAMES.get(top, 'سُورَةُ ' + NAMES[top]), 245, 48, 58, maxw=228)       # sura tab
+        utext(out, JUZ29, 1063, 48, 58, maxw=236)                                        # juz tab
+        mx0, my0, mx1, my1 = (1231, 424, 1296, 507) if p % 2 else (14, 422, 80, 504)      # juz/hizb margin box
+        out.append(f'<rect x="{mx0+1}" y="{my0+1}" width="{mx1-mx0-2}" height="{my1-my0-2}" rx="11" fill="#fff" stroke="#1a1a1a" stroke-width="2.6"/>')
+        cx = (mx0 + mx1) / 2
+        utext(out, 'ٱلۡجُزۡءُ', cx + 9, my0 + 26, 22, maxw=36); digits(out, ar(29), cx - 19, my0 + 26, 11)
+        utext(out, 'ٱلۡحِزۡبُ', cx + 9, my0 + 58, 22, maxw=36); digits(out, ar(57 if p < 572 else 58), cx - 19, my0 + 58, 11)
+        digits(out, ar(p), 655, 2036, 30)                                                 # page number
+        out.append(f'<g transform="translate({TX0},0) scale({s:.5f})">')
+        for i, l in enumerate(L):
+            y = (BASE0 + LSTEP * i) / s
+            if l['type'] == 'surah-header': draw_banner(out, int(l['surah']), y, width, s)
+            elif l['type'] == 'basmala': draw_basmala(out, y, width)
+            else: draw_line(out, line_items(l), y, width)
+        out.append('</g></g></g>')
+    css = ''.join(f'.k-{k}{{fill:{c}}}' for k, c in COL.items())
+    mk = f'<symbol id="ayahmark" viewBox="0 0 60 74" preserveAspectRatio="none"><path fill="#a8a8a8" d="{_MK["g"]}"/><path fill="#1a1a1a" d="{_MK["b"]}"/></symbol>'
+    dfs = S.defs().replace('<defs>', '').replace('</defs>', '')
+    dfs = dfs[dfs.index('</symbol>') + 9:]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" class="frp" viewBox="0 0 {PW} {PH*len(pages)}" role="img" aria-label="سورة {NAMES[sid]}">'
+            f'<style>{css}.mono .wd use{{fill:#231f20}}</style><defs>{mk}{dfs}</defs>{"".join(out)}</svg>')

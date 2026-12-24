@@ -139,6 +139,19 @@ def book_rules(word, ch, out, segi, base, W):
         j = m.start(2); out[j] = 'qamari'; out[j + 1] = 'qamari'
         for k in range(0, j):
             if out[k] == 'sakin': out[k] = 'short'
+    # H. lam of «ال» after the prefix «لِ» before a sun letter (لِّلشَّيَٰطِينِ، لِلنَّاسِ): sun-lam yellow
+    m = re.match('^([\u0648\u0641]?\u0644[\u0650\u0651]+)(\u0644)(?=[\u062a\u062b\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0644\u0646][\u064e\u064f\u0650]?\u0651)', word)
+    if m:
+        out[m.start(2)] = 'shamsi'
+    # I. noon with the small meem of iqlab (ذَنۢبِ، مِنۢ) closes the syllable before it:
+    #    the letter and vowel that open that syllable are red, like any closed syllable
+    for j in range(1, n):
+        if ch[j] == 'ن' and j + 1 < n and ch[j + 1] == '\u06e2' and out[j] == 'sakin':
+            k = j - 1
+            while k >= 0 and not isbase(ch[k]): k -= 1
+            if k >= 0 and out[k] == 'short':
+                out[k] = 'sakin'
+                for m2 in range(k + 1, j): out[m2] = 'sakin'
     return out
 
 # Mushaf al-Tahajji writes every tanween stacked; the Madani text marks idgham/ikhfa tanween with staggered forms.
@@ -193,12 +206,106 @@ def shape(text, kinds=None):
                 f = 1 - (cx - base[1]) / base[5]
                 g[3] = next((kk for a, b, kk in g[4] if a <= f <= b), g[4][0][2] if f < 0 else g[4][-1][2])
             g[4] = None
+    # a ligature whose letters carry different colours: its separate contours (dots, marks baked into the
+    # ligature) each take the colour of the letter they sit over; a lam that opens the ligature (لحـ، لمـ)
+    # takes the part of the body above the next letter's height; the rest keeps the split by width
+    if kinds:
+        out = []
+        for g in glyphs:
+            if not g[4] or g[5] <= 0:
+                out.append(g); continue
+            parts, adv = g[4], g[5]
+            cs = contours(g[0])
+            area = lambda bb: (bb[2] - bb[0]) * (bb[3] - bb[1])
+            main = max(range(len(cs)), key=lambda i: area(cs[i][1])) if cs else 0
+            kof = lambda f: next((kk for a, b2, kk in parts if a <= f <= b2), parts[0][2] if f < 0 else parts[-1][2])
+            groups = {}
+            for i, (_, bb) in enumerate(cs):
+                if i == main: continue
+                f = 1 - ((bb[0] + bb[2]) / 2) / adv
+                groups.setdefault(kof(f), []).append(i)
+            for kk, ix in groups.items():
+                out.append([g[0] + '@c' + '.'.join(map(str, ix)), g[1], g[2], kk, None, adv, g[6]])
+            mname = g[0] + '@c' + str(main) if len(cs) > 1 else g[0]
+            if g[0].startswith('afii57444') and '_' in g[0] and len(parts) == 2 and parts[0][2] != parts[1][2]:
+                nxt_name = g[0].split('_', 1)[1].split('.')[0]
+                cand = [n for n in (nxt_name + '.medi', nxt_name + '.fina', nxt_name) if n in GS]
+                from fontTools.pens.boundsPen import BoundsPen as _BP
+                bp = _BP(GS); GS[cand[0]].draw(bp) if cand else None
+                t = cs[main][1][3] * 0.40 if not nxt_name.startswith(('afii57409', 'afii57410', 'afii57411', 'afii57413', 'afii57415')) else (bp.bounds[3] if cand and bp.bounds else 600) + 30  # lam over the next letter: the stem above 40% of the height
+                if len(cs) > 1:
+                    keep = [str(main)]
+                    out.append([g[0] + '@c' + str(main) + '@y>' + str(round(t)), g[1], g[2], parts[0][2], None, adv, g[6]])
+                    out.append([g[0] + '@c' + str(main) + '@y<' + str(round(t)), g[1], g[2], parts[1][2], None, adv, g[6]])
+                else:
+                    out.append([g[0] + '@y>' + str(round(t)), g[1], g[2], parts[0][2], None, adv, g[6]])
+                    out.append([g[0] + '@y<' + str(round(t)), g[1], g[2], parts[1][2], None, adv, g[6]])
+                continue
+            out.append([mname, g[1], g[2], g[3], parts, adv, g[6]])
+        glyphs = out
+    # a composite mark glyph (shadda + fatha, shadda + damma …) whose marks carry different colours is
+    # drawn as its components, each in the colour of its own mark (مَّا: shadda brown, fatha green)
+    if kinds:
+        out = []
+        for g in glyphs:
+            comps = _comps(g[0])
+            if comps and g[5] == 0:
+                span = [j for j in range(g[6], nxt.get(g[6], g[6] + 1))]
+                kk = {}
+                for cname, (dx, dy) in comps:
+                    ch = _RCMAP.get(cname)
+                    j = next((j for j in span if text[j] == ch), None)
+                    kk[cname] = kinds[j] if j is not None else g[3]
+                if len(set(kk.values())) > 1:
+                    for cname, (dx, dy) in comps:
+                        out.append([cname, g[1] + dx, g[2] + dy, kk[cname], None, 0, g[6]])
+                    continue
+            out.append(g)
+        glyphs = out
     return [tuple(g[:6]) for g in glyphs], x
 
+from fontTools.pens.recordingPen import RecordingPen as _RP
+_RCMAP = {}
+for _u, _n in TT.getBestCmap().items(): _RCMAP.setdefault(_n, chr(_u))
+_CC = {}
+def _comps(name):
+    if '@' in name: return None
+    if name not in _CC:
+        r = _RP(); GS[name].draw(r)
+        _CC[name] = [(a[0], (a[1][4], a[1][5])) for op, a in r.value if op == 'addComponent'] if r.value and all(op == 'addComponent' for op, _ in r.value) else None
+    return _CC[name]
 PATHS = {}; IDS = {}
+from fontTools.pens.recordingPen import DecomposingRecordingPen as _DRP
+_CT = {}
+def contours(name):
+    """the glyph's contours, components decomposed: list of (recorded ops, bounds)"""
+    if name not in _CT:
+        r = _DRP(GS); GS[name].draw(r); cs = []; cur = []
+        for op, args in r.value:
+            cur.append((op, args))
+            if op in ('closePath', 'endPath'):
+                pts = [q for _, aa in cur for q in aa if isinstance(q, tuple)]
+                xs = [q[0] for q in pts]; ys = [q[1] for q in pts]
+                cs.append((cur, (min(xs), min(ys), max(xs), max(ys)))); cur = []
+        _CT[name] = cs
+    return _CT[name]
+YCLIP = {}
 def gpath(name):
+    """name, or a piece of a glyph: 'glyph@c1.3' (those contours) or 'glyph@y>T' / 'glyph@y<T' (clipped at y=T)"""
     if name not in PATHS:
-        pen = SVGPathPen(GS); GS[name].draw(pen); PATHS[name] = pen.getCommands(); IDS[name] = f'g{len(IDS)}'
+        base, _, spec = name.partition('@')
+        spec, _, yspec = spec.partition('@') if spec.startswith('c') else (spec, '', '')
+        if yspec: YCLIP[name] = (yspec[1], float(yspec[2:]))
+        pen = SVGPathPen(GS)
+        if spec.startswith('c'):
+            keep = {int(i) for i in spec[1:].split('.')}
+            for i, (ops, _) in enumerate(contours(base)):
+                if i in keep:
+                    for op, args in ops: getattr(pen, op)(*args)
+        else:
+            GS[base].draw(pen)
+            if spec.startswith('y'): YCLIP[name] = (spec[1], float(spec[2:]))
+        PATHS[name] = pen.getCommands(); IDS[name] = f'g{len(IDS)}'
     return IDS[name]
 CLIPS = []
 def clip(x, w2, y, h):
@@ -209,8 +316,12 @@ from PIL import Image as _I
 _MP = '/home/claude/color/marker.png'
 MARK_RATIO = _I.open(_MP).height / _I.open(_MP).width
 _MB = base64.b64encode(open(_MP, 'rb').read()).decode()
+def _pdef(n, d):
+    if n not in YCLIP: return f'<path id="{IDS[n]}" d="{d}"/>'
+    side, t = YCLIP[n]; y0, h = (t, 6000) if side == '>' else (t - 6000, 6000)
+    return f'<clipPath id="y{IDS[n]}"><rect x="-4000" y="{y0:.0f}" width="12000" height="{h}"/></clipPath><g id="{IDS[n]}"><path d="{d}" clip-path="url(#y{IDS[n]})"/></g>'
 def defs():
-    return f'<defs><symbol id="ayahmark" viewBox="0 0 100 {100*MARK_RATIO:.1f}" preserveAspectRatio="none"><image href="data:image/png;base64,{_MB}" width="100" height="{100*MARK_RATIO:.1f}"/></symbol>' + ''.join(f'<path id="{IDS[n]}" d="{d}"/>' for n, d in PATHS.items()) + ''.join(CLIPS) + '</defs>'
+    return f'<defs><symbol id="ayahmark" viewBox="0 0 100 {100*MARK_RATIO:.1f}" preserveAspectRatio="none"><image href="data:image/png;base64,{_MB}" width="100" height="{100*MARK_RATIO:.1f}"/></symbol>' + ''.join(_pdef(n, d) for n, d in PATHS.items()) + ''.join(CLIPS) + '</defs>'
 
 AR = '٠١٢٣٤٥٦٧٨٩'
 def ar(n): return ''.join(AR[int(d)] for d in str(n))

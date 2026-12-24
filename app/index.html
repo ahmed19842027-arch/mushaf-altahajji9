@@ -169,7 +169,7 @@ body.tron .pgnav{display:none!important}body.touring #lensAct,body.touring .trip
 .pgbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 6px 0;direction:rtl}.pgbar #pgN{font-weight:800;font-size:15px;color:var(--g)}.pgb{width:44px;height:44px}.pgb:disabled{opacity:.3}
 #pg.flipL{animation:flL .35s ease}#pg.flipR{animation:flR .35s ease}@keyframes flL{from{transform:perspective(900px) rotateY(-35deg) translateX(-30%);opacity:.2}to{transform:none;opacity:1}}@keyframes flR{from{transform:perspective(900px) rotateY(35deg) translateX(30%);opacity:.2}to{transform:none;opacity:1}}
 #pg .imgp .wd rect{transition:fill .15s}#pg .imgp .wd.play rect{fill:rgba(255,196,0,.32)}#pg .imgp .wd.on rect{fill:rgba(11,107,75,.16);stroke:#0b6b4b;stroke-width:3}
-#pg:has(.imgp){padding:0;border:0;box-shadow:none;background:transparent}
+#pg:has(.imgp){padding:0;border:0;box-shadow:none;background:transparent}#pg:has(.frp){padding:0;border:0;box-shadow:none;background:transparent}
 #pg.big{padding:10px 6px}
 .acr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px}.acr .aw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:rtl}.acr .aw span{border:2px solid transparent;border-radius:10px;padding:2px 4px;cursor:pointer}.acr .aw svg{height:46px;width:auto}
 .acr .aw .ok{border-color:#1a9b5b;background:#e9f7ef}.acr .aw .bad,.acr .aw .miss{border-color:#d23b2b;background:#fdecea}.acr .aw .pend{opacity:.45}
@@ -914,7 +914,7 @@ let bFilled=false;
 (()=>{const J=$("bJz");J.innerHTML=Array.from({length:30},(_,k)=>k+1).map(j=>`<option value="${j}">الجزء ${ar(j)}${j===29?" · تبارك":j===30?" · عمّ":""}</option>`).join("")+'<option value="all">القرآن كاملًا</option>';J.value="30"})();
 function fillBrowse(){if(bFilled)return;bFilled=true;
  $("bSu").innerHTML='<option value="">اختر</option>'+DATA.SN.map((s,i)=>i+1).map(i=>`<option value="${i}">${ar(i)}. ${DATA.SN[i-1][0]}</option>`).join("");
- $("bPg").innerHTML='<option value="">اختر</option>'+Array.from({length:30},(_,k)=>k+1).map(j=>{const[a,b]=jzPages(j);return `<optgroup label="الجزء ${ar(j)}">`+Array.from({length:b-a+1},(_,k)=>a+k).map(p=>`<option value="${p}">صفحة ${ar(p)}${p>=582?` (${ar(p-580)} في مصحف التهجي)`:""} · ${pageSuras(p).map(s=>DATA.SN[s-1][0]).join("، ")}</option>`).join("")+"</optgroup>"}).join("")}
+ $("bPg").innerHTML='<option value="">اختر</option>'+Array.from({length:30},(_,k)=>k+1).map(j=>{const[a,b]=jzPages(j);return `<optgroup label="الجزء ${ar(j)}">`+Array.from({length:b-a+1},(_,k)=>a+k).map(p=>`<option value="${p}">صفحة ${ar(p)} · ${pageSuras(p).map(s=>DATA.SN[s-1][0]).join("، ")}</option>`).join("")+"</optgroup>"}).join("")}
 $("bSu").onchange=e=>{const v=+e.target.value;e.target.value="";if(!v)return;if(READY.has(v))openSura(v,"mushaf");else qToast(`سورة ${DATA.SN[v-1][0]} لم تُضف بعد، قريبًا إن شاء الله`)};
 $("bJz").onchange=()=>drawSuras();
 $("bPg").onchange=e=>{const v=+e.target.value;e.target.value="";if(!v)return;if(v>=562&&v<=581)openSura(pgSuras29(v)[0],"mushaf",v);else if(v>=582)openSura(pgSuras(v-580)[0],"mushaf");else qToast(`الصفحة ${ar(v)} من الجزء ${ar(pageJz(v))} لم تُضف بعد، قريبًا إن شاء الله`)};
@@ -1579,7 +1579,7 @@ async function tcPage(){const sid=TC.s;if(!svgs[sid]){try{const r=await fetch("s
  const first=sv.querySelector(`.wd[data-k="${sid}:${TC.a+1}:1"]`),k=first?gs.indexOf(first.closest(".pgx")):0;TC.pgs=gs;tcShowPg(k<0?0:k)}
 function tcShowPg(k){const gs=TC.pgs||[];if(!gs.length)return;TC.pg=Math.max(0,Math.min(k,gs.length-1));const g=gs[TC.pg],sv=g.ownerSVGElement,W=sv.viewBox.baseVal.width;
  gs.forEach((x,i)=>x.style.display=i===TC.pg?"":"none");sv.setAttribute("viewBox",`0 ${+g.dataset.y} ${W} ${+g.dataset.h}`);
- const p=+g.dataset.p;$("tcPn").textContent=`صفحة ${ar(p>=582?p-580:p)}`;$("tcPv").disabled=TC.pg===0;$("tcNx").disabled=TC.pg===gs.length-1;tcMarks()}
+ const p=+g.dataset.p;$("tcPn").textContent=`صفحة ${ar(p)}`;$("tcPv").disabled=TC.pg===0;$("tcNx").disabled=TC.pg===gs.length-1;tcMarks()}
 function tcMarks(){try{tcGDraw()}catch(e){}const sv=$("tcPg").querySelector("svg");if(!sv)return;sv.querySelectorAll(".wd").forEach(g=>{const[s0,a0,i0]=g.dataset.k.split(":").map(Number);const on=s0===TC.s&&a0===TC.a+1;g.classList.toggle("cur",on);g.classList.toggle("bad",on&&TC.bad.has(i0-1))});tcTyDraw()}
 $("tcPv").onclick=()=>tcShowPg(TC.pg-1);$("tcNx").onclick=()=>tcShowPg(TC.pg+1);
 $("tcPg").onclick=e=>{const g=e.target.closest(".wd");if(!g)return;const[s0,a0,i0]=g.dataset.k.split(":").map(Number);if(s0!==TC.s)return;
@@ -2041,7 +2041,7 @@ function pgInit(sid,startPage){if(VBIG)return;const sv=$("pg").querySelector("sv
  pgShow(Math.max(0,i),0)}
 function pgShow(i,dir){if(!PG)return;const{sv,gs,bx,W,H}=PG;PG.i=i;const b=bx[i];
  gs.forEach((g,k)=>g.style.display=k===i?"":"none");sv.setAttribute("viewBox",`0 ${b.y} ${W} ${H}`);
- const p=b.p,can=pgTo(p+1),cap=pgTo(p-1);$("pgN").textContent=`صفحة ${ar(p>=582?p-580:p)}`;$("pgNx").disabled=!can;$("pgPv").disabled=!cap;
+ const p=b.p,can=pgTo(p+1),cap=pgTo(p-1);$("pgN").textContent=`صفحة ${ar(p)}`;$("pgNx").disabled=!can;$("pgPv").disabled=!cap;
  if(dir){const c=$("pg");c.classList.remove("flipL","flipR");void c.offsetWidth;c.classList.add(dir>0?"flipL":"flipR")}
  pgSpread()}
 /* صفحتان متقابلتان على الشاشات الكبيرة: الصفحة الفردية يمينًا والزوجية يسارًا كما في المصحف المطبوع */
@@ -2053,7 +2053,7 @@ function pgSpread(){const F=$("pgF");if(!F)return;F.hidden=true;F.innerHTML="";$
  if(k>=0){const{sv,gs,W,H}=PG,b=PG.bx[k],c=sv.cloneNode(false);c.setAttribute("viewBox",`0 ${b.y} ${W} ${H}`);c.style.overflow="hidden";c.removeAttribute("id");
   [...sv.childNodes].forEach(n=>c.appendChild(n.cloneNode(true)));const cg=[...c.querySelectorAll(".pgx")];cg.forEach((g,i)=>g.style.display=i===k?"":"none");c.querySelectorAll(".wd.on,.wd.play").forEach(g=>g.classList.remove("on","play"));F.appendChild(c)}
  else{const u=pgImgOf(q);if(!u||!pgTo(q))return;F.innerHTML=`<img src="${u}" alt="">`}
- F.dataset.d=q>p?1:-1;F.setAttribute("aria-label",`الصفحة ${ar(q>=582?q-580:q)}، اضغط لتنتقل إليها`);
+ F.dataset.d=q>p?1:-1;F.setAttribute("aria-label",`الصفحة ${ar(q)}، اضغط لتنتقل إليها`);
  if(p%2){$("pg").style.order="0";F.style.order="1"}else{$("pg").style.order="1";F.style.order="0"}
  F.hidden=false}
 function pgFgo(){const F=$("pgF");if(F.hidden||!PG)return;const d=+F.dataset.d;const p=PG.bx[PG.i].p,q=p+d,t=pgTo(q);if(!t)return;if(t.k!=null){pgShow(t.k,0);return}openSura(t.s,"mushaf",q)}
