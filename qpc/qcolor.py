@@ -141,3 +141,220 @@ class _Shift(_Aff):
     def __init__(s, pen, dx, dy): super().__init__(pen, lambda X, Y: (X + dx, Y + dy))
 def svgd(path):
     sp = SVGPathPen(None); path.draw(sp); return sp.getCommands()
+
+
+# ---- improved fitting (approved 24 Dec 2026): the digital word is warped along its length to follow the printed
+# word letter by letter (dynamic time warping of the column profiles of the two letter bodies), so a stretched
+# stroke (كشيدة) or a narrower letter in the print keeps one colour; dots and marks take the nearest colour after
+# the warp, and the letter bodies take only letter colours.
+import ctypes
+LAST_SPLIT = 0
+_DTW = ctypes.CDLL('/home/claude/qpc/c/libdtw.so')
+_DTW.dtw.argtypes = [ctypes.POINTER(ctypes.c_float), ctypes.c_int, ctypes.POINTER(ctypes.c_float), ctypes.c_int, ctypes.c_int, ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_float), ctypes.c_float, ctypes.c_float]
+def _area(ops):
+    pts = [p for _, a in ops for p in a if isinstance(p, tuple)]
+    if len(pts) < 3: return 0
+    x = np.array([p[0] for p in pts]); y = np.array([p[1] for p in pts])
+    return abs(0.5 * (x * np.roll(y, -1) - np.roll(x, -1) * y).sum())
+def _split_contours(path):
+    r = DecomposingRecordingPen(None); path.draw(r); cs = []; cur = []
+    for op, a in r.value:
+        cur.append((op, a))
+        if op in ('closePath', 'endPath'): cs.append(cur); cur = []
+    return cs
+def _from_ops(opss):
+    p = po.Path(); pen = p.getPen()
+    for ops in opss:
+        for op, a in ops: getattr(pen, op)(*a)
+    return p
+def _feat(mask):
+    H, W = mask.shape; ys = np.arange(H)[:, None]
+    cnt = mask.sum(0) / H
+    top = np.where(mask.any(0), (np.where(mask, ys, H).min(0)) / H, 0.5)
+    bot = np.where(mask.any(0), (np.where(mask, ys, -1).max(0)) / H, 0.5)
+    return np.stack([cnt * 2, top, bot], 1).astype(np.float32)
+def color_word2(text, qpath, R=48, ks=None, warp=True, whole=True, band=0.12, pen=1.0, order=True, flow=True):
+    from scipy import ndimage
+    ks = ks or tag_al(text, char_kinds(text)); g, adv = shape(text, ks)
+    base, marks = [], []
+    for name, x, y, k, parts, a in g:
+        k = k or 'short'; p = hafs_piece_path(name)
+        lst = base if a > 0 else marks
+        if parts:
+            for a1, b1, kk in parts:
+                rect = po.Path(); rp = rect.getPen()
+                lo = a * (1 - b1) if b1 < 1 else -9000; hi = a * (1 - a1) if a1 > 0 else a + 9000
+                rp.moveTo((lo, -9000)); rp.lineTo((hi, -9000)); rp.lineTo((hi, 9000)); rp.lineTo((lo, 9000)); rp.closePath()
+                q = po.op(p, rect, po.PathOp.INTERSECTION); q2 = po.Path(); q.draw(_Shift(q2.getPen(), x, y)); lst.append((q2, LAB(kk)))
+            continue
+        q2 = po.Path(); p.draw(_Shift(q2.getPen(), x, y)); lst.append((q2, LAB(k)))
+    if not base: base, marks = marks, []
+    # printed word: letter bodies (large contours) and small contours (dots, marks)
+    cs = _split_contours(qpath); ar_ = [_area(c) for c in cs]; mx = max(ar_)
+    body = _from_ops([c for c, a in zip(cs, ar_) if a >= 0.08 * mx]); small = _from_ops([c for c, a in zip(cs, ar_) if a < 0.08 * mx])
+    qb = bounds(qpath); qbb = bounds(body)
+    hbb = None
+    for p, _ in base:
+        b = bounds(p)
+        if b: hbb = b if hbb is None else (min(hbb[0], b[0]), min(hbb[1], b[1]), max(hbb[2], b[2]), max(hbb[3], b[3]))
+    W = R * 8; H = int(R * 8 * (qb[3] - qb[1]) / max(1, (qb[2] - qb[0])) ) + 8
+    H = max(80, min(H, 900)); sx = W / (qb[2] - qb[0]); sy = H / (qb[3] - qb[1])
+    toQ = lambda X, Y: ((X - qb[0]) * sx, (Y - qb[1]) * sy)
+    # digital word placed so its letter-body box sits on the printed letter-body box
+    kx = (qbb[2] - qbb[0]) / (hbb[2] - hbb[0]); ky = (qbb[3] - qbb[1]) / (hbb[3] - hbb[1])
+    toH = lambda X, Y: toQ(qbb[0] + (X - hbb[0]) * kx, qbb[1] + (Y - hbb[1]) * ky)
+    def tr(path, f):
+        q = po.Path(); path.draw(_Aff(q.getPen(), f)); return q
+    Lb = raster([(tr(p, toH), l) for p, l in base], (0, 0, W, H), 1.0, W, H)
+    units = []
+    for p_, l_ in base:
+        bb_ = bounds(tr(p_, toH))
+        if bb_: units.append((bb_[0], bb_[2], l_))
+    La = raster([(tr(p, toH), l) for p, l in base + marks], (0, 0, W, H), 1.0, W, H)
+    Qb = raster([(tr(body, toQ), 255)], (0, 0, W, H), 1.0, W, H) > 0
+    Qs = raster([(tr(small, toQ), 255)], (0, 0, W, H), 1.0, W, H) > 0 if len(cs) > 1 else np.zeros((H, W), bool)
+    # warp the digital columns onto the printed columns (both read right to left, profiles compared column by column)
+    fa = _feat(Lb > 0); fb = _feat(Qb)
+    n, m = fa.shape[0], fb.shape[0]
+    match = (ctypes.c_int * m)(); D = (ctypes.c_float * (n * m))()
+    _DTW.dtw(fa.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), n, fb.ctypes.data_as(ctypes.POINTER(ctypes.c_float)), m, 3, match, D, band, pen)
+    mt = np.clip(np.array(match[:], int), 0, n - 1) if warp else np.arange(m) * n // m
+    if not warp: mt = np.arange(m)
+    Lbw = Lb[:, mt]; Law = La[:, mt]
+    if flow:
+        # then a dense 2-D registration of the warped digital letters onto the printed letters (both drawn as
+        # smooth distance maps), so stacked and overlapping letters also find their place
+        def smooth(mask):
+            m8 = mask.astype(np.uint8)
+            d_in = cv2.distanceTransform(m8, cv2.DIST_L2, 3); d_out = cv2.distanceTransform(1 - m8, cv2.DIST_L2, 3)
+            v = np.clip(128 + 6 * d_in - 6 * d_out, 0, 255); return v.astype(np.uint8)
+        A = smooth(Lbw > 0); Bq = smooth(Qb)
+        dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+        fl = dis.calc(Bq, A, None)          # for each printed pixel, where to look in the digital drawing
+        gy, gx = np.mgrid[0:H, 0:W].astype(np.float32)
+        mx_ = gx + fl[..., 0]; my_ = gy + fl[..., 1]
+        Lbw = cv2.remap(Lbw, mx_, my_, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+        Law = cv2.remap(Law, mx_, my_, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    def vor(L, wx=1.0):
+        if not (L > 0).any(): return L
+        idx = ndimage.distance_transform_edt(L == 0, sampling=(1.0, wx), return_distances=False, return_indices=True); return L[idx[0], idx[1]]
+    # letter bodies: after the warp a letter keeps its own columns, so a column is searched up and down before sideways
+    Fb = vor(Lbw, 6.0); Fa = vor(Law)
+    zone = cv2.dilate(Qs.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    F = np.where(zone, Fa, Fb)
+    # the printed word keeps most letters as their own shapes: a shape (outline with its holes) whose pixels mostly
+    # take one colour is given that colour whole, so no letter is cut in two; merged letters keep the pixel split
+    out = {}
+    comps = []
+    masks = []
+    for c, a_ in sorted(zip(cs, ar_), key=lambda t: -t[1]):
+        sa = 0.0; pts = [p for _, aa in c for p in aa if isinstance(p, tuple)]
+        if len(pts) >= 3:
+            xx = np.array([p[0] for p in pts]); yy = np.array([p[1] for p in pts]); sa = 0.5 * (xx * np.roll(yy, -1) - np.roll(xx, -1) * yy).sum()
+        m_ = raster([(tr(_from_ops([c]), toQ), 255)], (0, 0, W, H), 1.0, W, H) > 0
+        host = None
+        for j, (oc, om, osa, holes) in enumerate(comps):
+            if np.sign(osa) != np.sign(sa) and m_.sum() and (m_ & om).sum() >= 0.95 * m_.sum(): host = j; break
+        if host is None: comps.append([c, m_, sa, []])
+        else: comps[host][3].append(c)
+    whole_on = whole; whole = {}
+    keep = np.zeros((H, W), bool)
+    for c, m_, sa, holes in comps:
+        ink = m_.copy()
+        for h in holes: ink &= ~(raster([(tr(_from_ops([h]), toQ), 255)], (0, 0, W, H), 1.0, W, H) > 0)
+        v = F[ink]; v = v[v > 0]
+        if not len(v): continue
+        lab, cnt = np.unique(v, return_counts=True); top = lab[cnt.argmax()]
+        if order and m_.sum() > 0.02 * Qb.sum() + 1:
+            # a letter shape takes the colour of the digital letter that covers most of its width (same box, no warp)
+            xs_ = np.where(ink.any(0))[0]; c0, c1 = xs_.min(), xs_.max() + 1; wdt = max(1, c1 - c0)
+            ov = {}
+            for u0, u1, ul in units:
+                o = max(0, min(c1, u1) - max(c0, u0))
+                if o > 0: ov[ul] = ov.get(ul, 0) + o
+            if ov:
+                srt = sorted(ov.values(), reverse=True); ul, o = max(ov.items(), key=lambda t: t[1])
+                if len(ov) == 1 or (o >= 0.7 * wdt and (len(srt) < 2 or srt[1] <= 0.12 * wdt)):
+                    whole.setdefault(ul, []).append(_from_ops([c] + holes)) if isinstance(whole, dict) else None
+                    continue
+        if whole_on and cnt.max() >= 0.8 * len(v):
+            whole.setdefault(top, []).append(_from_ops([c] + holes))
+        else: keep |= m_
+    for l, ps in whole.items():
+        k = UNLAB(l); pth = ps[0]
+        for q in ps[1:]: pth = po.op(pth, q, po.PathOp.UNION)
+        out[k] = pth if k not in out else po.op(out[k], pth, po.PathOp.UNION)
+    global LAST_SPLIT
+    LAST_SPLIT = int(keep.any())
+    if not keep.any(): return out
+    rest = _from_ops([c for c, m_, sa, holes in comps for c in [c] + holes if (m_ & keep).any()])
+    for l in np.unique(F[keep]):
+        if l == 0: continue
+        msk = (F == l).astype(np.uint8) * 255; msk = cv2.dilate(msk, np.ones((3, 3), np.uint8))
+        cts, _ = cv2.findContours(msk, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+        reg = po.Path(); pen = reg.getPen()
+        for cnt in cts:
+            pts = cnt[:, 0, :]
+            if len(pts) < 3: continue
+            inv = lambda pt: (float(pt[0]) / sx + qb[0], (H - float(pt[1])) / sy + qb[1])
+            pen.moveTo(inv(pts[0]))
+            for pt in pts[1:]: pen.lineTo(inv(pt))
+            pen.closePath()
+        piece = po.op(rest, reg, po.PathOp.INTERSECTION)
+        k = UNLAB(l); out[k] = piece if k not in out else po.op(out[k], piece, po.PathOp.UNION)
+    return out
+
+
+# ---- manual fixes (overrides.json): {location: [[x0, x1, kind] or [x0, x1, y0, y1, kind], ...]} in the printed
+# glyph's units; the letter bodies inside each box take that colour (dots and marks are not touched)
+import json as _json, os as _os
+_OV = _json.load(open('/home/claude/qpc/overrides.json')) if _os.path.exists('/home/claude/qpc/overrides.json') else {}
+def reload_overrides():
+    global _OV
+    _OV = _json.load(open('/home/claude/qpc/overrides.json')) if _os.path.exists('/home/claude/qpc/overrides.json') else {}
+def apply_overrides(loc, qpath, out):
+    fixes = _OV.get(loc)
+    if not fixes: return out
+    cs = _split_contours(qpath); ar_ = [_area(c) for c in cs]; mx = max(ar_)
+    body = _from_ops([c for c, a in zip(cs, ar_) if a >= 0.08 * mx])
+    for fx in fixes:
+        x0, x1 = fx[0], fx[1]; y0, y1 = (fx[2], fx[3]) if len(fx) == 5 else (-9000, 9000); k = fx[-1]
+        r = po.Path(); rp = r.getPen(); rp.moveTo((x0, y0)); rp.lineTo((x1, y0)); rp.lineTo((x1, y1)); rp.lineTo((x0, y1)); rp.closePath()
+        cut = po.op(body, r, po.PathOp.INTERSECTION)
+        for kk in list(out): out[kk] = po.op(out[kk], cut, po.PathOp.DIFFERENCE)
+        out[k] = po.op(out[k], cut, po.PathOp.UNION) if k in out else cut
+    return out
+
+
+LAST_TV = 0.0
+def color_word3(text, qpath, **kw):
+    """color_word2 plus a check: the share of each colour in the printed word against the digital word
+    (total variation; 0 = same proportions). Large values mark words to review by eye."""
+    global LAST_TV
+    ks = kw.pop('ks', None) or tag_al(text, char_kinds(text))
+    out = color_word2(text, qpath, ks=ks, **kw)
+    g, adv = shape(text, ks)
+    dig = {}
+    for name, x, y, k, parts, a in g:
+        k = (k or 'short').split(' ')[0]
+        try: ar = abs(_area_path(hafs_piece_path(name)))
+        except Exception: ar = 0
+        if parts:
+            for a1, b1, kk in parts: dig[kk.split(' ')[0]] = dig.get(kk.split(' ')[0], 0) + ar * (b1 - a1)
+        else: dig[k] = dig.get(k, 0) + ar
+    pr = {}
+    for k, p in out.items(): pr[k.split(' ')[0]] = pr.get(k.split(' ')[0], 0) + abs(_area_path(p))
+    td, tp = sum(dig.values()) or 1, sum(pr.values()) or 1
+    LAST_TV = 0.5 * sum(abs(dig.get(k, 0) / td - pr.get(k, 0) / tp) for k in set(dig) | set(pr))
+    return out
+def _area_path(path):
+    r = DecomposingRecordingPen(None); path.draw(r); tot = 0.0; pts = []
+    for op, a in r.value:
+        if op == 'moveTo': pts = [a[0]]
+        elif op in ('lineTo',): pts.append(a[0])
+        elif op in ('curveTo', 'qCurveTo'): pts += [q for q in a if q is not None]
+        elif op in ('closePath', 'endPath'):
+            if len(pts) > 2:
+                x = np.array([q[0] for q in pts]); y = np.array([q[1] for q in pts]); tot += 0.5 * (x * np.roll(y, -1) - np.roll(x, -1) * y).sum()
+            pts = []
+    return tot

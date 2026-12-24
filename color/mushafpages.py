@@ -329,7 +329,7 @@ def qpc_line(out, l, p, y, s):
         else:
             loc, name = it[1], it[3]; sid, a, i = map(int, loc.split(':'))
             txt = words_of(sid)[a][i - 1]
-            pieces = QC.color_word(txt, QC.ppath(gs, name))
+            qp_ = QC.ppath(gs, name); pieces = QC.apply_overrides(loc, qp_, QC.color_word2(txt, qp_))
             X = x * s; w = it[2] * s
             out.append(f'<g class="wd" data-w="{txt}" data-k="{loc}"><rect x="{X:.1f}" y="{y - 95:.1f}" width="{w:.1f}" height="125" fill="transparent"/>')
             for k, path in pieces.items():
@@ -350,7 +350,7 @@ def qpc_basmala(out, y, s):
     for j, w in enumerate(words):
         if j: ks.append('short')
         ks += tag_al(w, char_kinds(w))
-    pieces = QC.color_word(' '.join(words), tot, ks=ks)
+    pieces = QC.color_word2(' '.join(words), tot, ks=ks)
     sc = 580 / -x; X = (TX0 + TX1) / 2 - x * sc / 2
     for k, path in pieces.items():
         gid = qdef(('bsml', k), QC.svgd(path))
@@ -407,7 +407,7 @@ def qpc_name(out, sid, cx, cy, h, maxw):
     for j, w in enumerate(ws):
         if j: ks.append('short')
         ks += tag_al(w, char_kinds(w))
-    pieces = QC.color_word(txt, path, ks=ks)
+    pieces = QC.color_word2(txt, path, ks=ks)
     sc = min(h / (b[3] - b[1]), maxw / (b[2] - b[0]))
     X = cx - (b[0] + b[2]) / 2 * sc; Y = cy + (b[1] + b[3]) / 2 * sc
     for k, p in pieces.items():
