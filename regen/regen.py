@@ -61,7 +61,7 @@ IX['P'] = R.paths(); IX['Y'] = R.Y; dump(IX, 'index.json')
 print('phenomena:', len(cache), 'words,', len(R.names), 'glyphs', round(time.time() - t), 's', flush=True)
 
 # ---------- 2. tajweed rules dictionary (tj.json + tjqa/b/c.json) ----------
-TJ = json.load(open('/home/claude/regen/d_before/tj.json')); R2 = Reg(); SH = {}
+TJ = json.load(open('/home/claude/regen/d_before/tj.json')); TJC = json.load(open(D + 'tj.json')); R2 = Reg(); SH = {}
 def shp(w):
     if w not in SH:
         g, adv = shape(w, char_kinds(w)); SH[w] = [round(adv), R2.glyphs(g)]
@@ -97,7 +97,7 @@ for e in TJ['SG']:
             out.append([R2.ix[nm]] + x[1:])
         newSG.append([e[0], out]); continue
     g, adv = shape(seg, seg_kinds(seg)); newSG.append([round(adv), R2.glyphs(g)])
-TJ['SG'] = newSG; TJ['P'] = R2.paths(); TJ['Y'] = R2.Y; dump(TJ, 'tj.json')
+TJC['SG'] = newSG; TJC['P'] = R2.paths(); TJC['Y'] = R2.Y; dump(TJC, 'tj.json')
 print('tajweed:', len(SH), 'words,', len(newSG), 'segments (', miss, 'kept as they were ),', len(R2.names), 'glyphs', flush=True)
 
 # ---------- 3. rasm dictionary (rs.json) ----------
