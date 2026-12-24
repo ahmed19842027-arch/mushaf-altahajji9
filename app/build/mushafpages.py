@@ -317,6 +317,8 @@ def qpc_line(out, l, p, y, s):
         loc = w['location']; sid, a, i = map(int, loc.split(':'))
         if DIG.fullmatch(w['word']):
             its.append(('ay', a, gs[cm[ord(cs[-1])]].width)); continue
+        if w['word'].startswith('\u06de') and len(cs) > 1:      # rub' al-hizb sign before the word: drawn as printed
+            its.append(('hz', None, gs[cm[ord(cs[0])]].width, cm[ord(cs[0])])); cs = cs[1:]
         its.append(('w', loc, gs[cm[ord(cs[0])]].width, cm[ord(cs[0])]))
         if len(cs) > 1: its.append(('ay', a, gs[cm[ord(cs[-1])]].width))
     nat = sum(it[2] for it in its); gaps = len(its) - 1
@@ -327,6 +329,11 @@ def qpc_line(out, l, p, y, s):
     W = S_CACHE.setdefault('q', {})
     for it in its:
         x -= it[2]
+        if it[0] == 'hz':
+            X = x * s
+            gid = qdef((p, it[3], 'hz'), QC.svgd(QC.ppath(gs, it[3])))
+            out.append(f'<use href="#{gid}" transform="translate({X:.1f},{y:.1f}) scale({s:.5f},{-s:.5f})" fill="#231f20"/>')
+            x -= sp; continue
         if it[0] == 'ay':
             mw = it[2] * s; X = x * s; cy = y - 22
             mh = mw * 74 / 60
