@@ -49,7 +49,7 @@ nav.tabs{position:relative;z-index:30;background:#0b6b4b!important;border-top:0!
 .doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .door{padding:16px;display:flex;flex-direction:column;gap:8px;min-height:124px;text-align:start;border:1px solid var(--line);background:#fff;border-radius:20px}
 .door b{font-size:18px}.door .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
-.door .ic svg{width:24px;height:24px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.door .ic svg{width:28px;height:28px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <div class="fbar" id="fbar" hidden><button class="ib" data-go="back" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><b id="fT" style="font-size:clamp(14px,4.4vw,20px);line-height:1.3;min-width:0"></b><button class="ib" data-go="home" aria-label="الصفحة الرئيسة"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg></button></div>
 <section class="scr" id="home">
@@ -91,7 +91,7 @@ nav.tabs{position:relative;z-index:30;background:#0b6b4b!important;border-top:0!
   <div class="bar"><button class="ib" data-go="back" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h1 style="flex:1">التصفّح والبحث</h1><button class="ib" data-go="home" aria-label="الصفحة الرئيسة"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg></button></div>
   <div class="brow">
    <label class="bsel"><select id="bSu" aria-label="السورة"></select><span>السورة</span></label>
-   <label class="bsel"><select id="bJz" aria-label="الجزء"><option value="30">الجزء ٣٠ · عمّ</option><option value="29">الجزء ٢٩ · تبارك</option><option value="all">القرآن كاملًا</option></select><span>الجزء</span></label>
+   <label class="bsel"><select id="bJz" aria-label="الجزء"></select><span>الجزء</span></label>
    <label class="bsel"><select id="bPg" aria-label="الصفحة في مصحف التهجي"></select><span>الصفحة</span></label>
   </div>
   <label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6b60" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="aq" aria-label="بحث في نصوص الآيات" placeholder="بحث في نصوص الآيات" autocomplete="off"></label>
@@ -608,9 +608,9 @@ body.focus nav.tabs{display:none}
 <section class="scr" id="dicts" hidden>
  <div class="wrap" style="display:flex;flex-direction:column;gap:14px;padding-bottom:20px">
   <div class="bar"><button class="ib" data-go="back" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h1 style="flex:1;font-size:clamp(17px,5vw,22px);line-height:1.35">المعجم المفهرس لكلمات القرآن الكريم</h1><button class="ib" data-go="home" aria-label="الصفحة الرئيسة"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg></button></div>
-  <button class="door" data-go="dph"><span class="ic" style="background:#e8eefb"><svg viewBox="0 0 24 24" style="stroke:#21409a"><path d="M4 6h4M4 12h7M4 18h5"/><circle cx="17" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><b>معجم الظواهر الصوتية</b><span class="mut">كلمات القرآن مرتّبة بظواهرها الصوتية الاثنتي عشرة، مع الاستماع والتدريب.</span></button>
-  <button class="door" data-go="tjd"><span class="ic" style="background:#e7f3ee"><svg viewBox="0 0 24 24" style="stroke:#0b6b4b"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span><b>معجم الأحكام التجويدية</b><span class="mut">أبواب أحكام التجويد كما في خريطة المصحف، ومواضع كل حكم في القرآن، وتهجيه وشاهده من المتن.</span></button>
-  <button class="door" data-go="rsd"><span class="ic" style="background:#f6efe1"><svg viewBox="0 0 24 24" style="stroke:#8a5a00"><path d="M4 18c3-1 4-4 4-7V6M8 11h5M14 6v10c0 1 1 2 2 2h4"/></svg></span><b>معجم الرسم العثماني</b><span class="mut">الفرق بين الرسم العثماني والرسم الإملائي: الحذف والزيادة والبدل والقطع والوصل والهمز، بمواضعها في القرآن كله.</span></button>
+  <button class="door" data-go="dph"><span class="ic" style="background:#e8eefb"><svg viewBox="0 0 24 24" style="stroke:#21409a"><path d="M3 10v4M7.5 6.5v11M12 3.5v17M16.5 7.5v9M21 10v4"/></svg></span><b>معجم الظواهر الصوتية</b><span class="mut">كلمات القرآن مرتّبة بظواهرها الصوتية الاثنتي عشرة، مع الاستماع والتدريب.</span></button>
+  <button class="door" data-go="tjd"><span class="ic" style="background:#e7f3ee"><svg viewBox="0 0 24 24" style="stroke:#0b6b4b"><path d="M12 7C10 5.5 7 5 2.5 5.5v13c4.5-.5 7.5 0 9.5 1.5 2-1.5 5-2 9.5-1.5v-13C17 5 14 5.5 12 7zM12 7v13"/><path d="M14.5 11.5l1.8 1.8 3-3.6"/></svg></span><b>معجم الأحكام التجويدية</b><span class="mut">أبواب أحكام التجويد كما في خريطة المصحف، ومواضع كل حكم في القرآن، وتهجيه وشاهده من المتن.</span></button>
+  <button class="door" data-go="rsd"><span class="ic" style="background:#f6efe1"><svg viewBox="0 0 24 24" style="stroke:#8a5a00"><path d="M20 3l-9.5 9.5-1.5 4 4-1.5L22.5 5.5z"/><path d="M18 5.5l2.5 2.5"/><path d="M2.5 20.5c2.5-1.5 4.5-1.5 6 0s3.5 1.5 6 0"/></svg></span><b>معجم الرسم العثماني</b><span class="mut">الفرق بين الرسم العثماني والرسم الإملائي: الحذف والزيادة والبدل والقطع والوصل والهمز، بمواضعها في القرآن كله.</span></button>
  </div>
 </section>
 <section class="scr" id="rsd" hidden>
@@ -895,9 +895,15 @@ $("cont").onclick=()=>{const r=readPos();if(r.t==="lad"||(LADY.has(r.s)&&r.fresh
 
 /* السور */
 let filt="amma";
-const SNIMG=new Set([1,67,...Array.from({length:10},(_,i)=>68+i),...Array.from({length:37},(_,i)=>78+i)]),SNI=(sid,cls)=>SNIMG.has(sid)?`<img class="sni ${cls||""}" src="${sid>=68&&sid<=77?`img/sn29.svg#n${sid}`:`img/sn/${sid}.png`}" alt="سورة ${DATA.SN[sid-1][0]}">`:"سورة "+DATA.SN[sid-1][0];
+const SNIMG=new Set([...Array.from({length:66},(_,i)=>1+i),...Array.from({length:10},(_,i)=>68+i),...Array.from({length:37},(_,i)=>78+i)]),SNI=(sid,cls)=>SNIMG.has(sid)?`<img class="sni ${cls||""}" src="${sid>=68&&sid<=77?`img/sn29.svg#n${sid}`:sid>=2&&sid<=66?`img/snq.svg#n${sid}`:`img/sn/${sid}.png`}" alt="سورة ${DATA.SN[sid-1][0]}">`:"سورة "+DATA.SN[sid-1][0];
 function AYC(n){return n===1?"آية واحدة":n===2?"آيتان":n<=10?ar(n)+" آيات":ar(n)+" آية"}
-function drawSuras(){fillBrowse();const jz=$("bJz").value;const ids=DATA.SN.map((s,i)=>i+1).filter(i=>jz==="30"?i>=78:jz==="29"?(i>=67&&i<=77):true);
+/* فهرس القرآن كاملًا: صفحة أول السورة وآخرها، وأول صفحة في كل جزء (مصحف المدينة) */
+const QSR=[[1,1],[2,49],[50,76],[76,106],[106,127],[128,150],[151,176],[177,186],[187,207],[207,221],[221,235],[235,248],[249,255],[255,261],[262,267],[267,281],[282,293],[293,304],[305,312],[312,321],[322,331],[331,341],[341,349],[349,359],[359,366],[366,376],[376,385],[385,396],[396,404],[404,410],[411,414],[414,417],[417,427],[428,434],[434,440],[440,445],[445,452],[452,458],[458,467],[467,476],[477,482],[483,489],[489,495],[496,498],[498,502],[502,506],[506,510],[511,515],[515,517],[518,520],[520,523],[523,525],[525,528],[528,531],[531,534],[534,537],[537,541],[542,545],[545,548],[548,551],[551,552],[553,554],[554,555],[555,557],[557,559],[560,561],[562,564],[564,566],[566,568],[568,570],[570,571],[572,573],[574,575],[575,577],[577,578],[578,580],[580,581],[582,583],[583,584],[584,586],[586,586],[587,587],[587,589],[589,590],[590,590],[591,591],[591,592],[592,593],[593,594],[594,595],[595,595],[595,596],[596,596],[596,597],[597,597],[597,598],[598,598],[598,599],[599,599],[599,600],[600,600],[600,600],[601,601],[601,601],[601,601],[602,602],[602,602],[602,602],[603,603],[603,603],[603,603],[604,604],[604,604],[604,604]],QJP=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+const jzPages=j=>[QJP[j-1],j<30?QJP[j]-1:604];
+const pageSuras=p=>QSR.map((r,i)=>r[0]<=p&&p<=r[1]?i+1:0).filter(Boolean);
+const pageJz=p=>{let j=1;QJP.forEach((q,i)=>{if(q<=p)j=i+1});return j};
+function qToast(t){let e=$("qToast");if(!e){e=document.createElement("div");e.id="qToast";e.setAttribute("role","status");e.style.cssText="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#044f28;color:#fff;padding:12px 20px;border-radius:14px;font-size:16px;z-index:99;box-shadow:0 6px 20px #0003;max-width:90vw;text-align:center";document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2600)}
+function drawSuras(){fillBrowse();const jz=$("bJz").value;const ids=DATA.SN.map((s,i)=>i+1).filter(i=>{if(jz==="all")return true;const[a,b]=jzPages(+jz),r=QSR[i-1];return r[0]<=b&&r[1]>=a});
  $("slist").innerHTML=ids.map(i=>{const[nm,n]=DATA.SN[i-1],r=READY.has(i),st=!r?"soon":ST.seen[i]?"now":"no";
   return `<button class="srow" data-s="${i}" ${r?"":"aria-disabled=\"true\""}><span class="n">${ar(i)}</span><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:18px">${SNIMG.has(i)?SNI(i,"l"):nm}</b><span class="mut" style="font-size:13px">${AYC(n)}</span></span><span class="tag t-${st}">${{soon:"قريبًا",now:"قيد التعلّم",no:"لم تبدأ"}[st]}</span></button>`}).join("")}
 /* التصفّح: السورة، الجزء، صفحة مصحف التهجي المطبوع؛ والبحث في نصوص الآيات */
@@ -905,12 +911,13 @@ const MPG={1:1,78:2,79:3,80:5,81:6,82:7,83:7,84:9,85:10,86:11,87:11,88:12,89:13,
 const pgSuras29=p=>Object.keys(PGS).map(Number).filter(s=>s>=67&&s<=77&&PGS[s].includes(p)).sort((a,b)=>a-b);
 const pgSuras=p=>{const st=Object.keys(MPG).map(Number).filter(s=>s!==1&&MPG[s]===p);if(st.length)return st;let last=78;for(const s of Object.keys(MPG).map(Number).filter(s=>s!==1).sort((a,b)=>a-b))if(MPG[s]<p)last=s;return[last]};
 let bFilled=false;
+(()=>{const J=$("bJz");J.innerHTML=Array.from({length:30},(_,k)=>k+1).map(j=>`<option value="${j}">الجزء ${ar(j)}${j===29?" · تبارك":j===30?" · عمّ":""}</option>`).join("")+'<option value="all">القرآن كاملًا</option>';J.value="30"})();
 function fillBrowse(){if(bFilled)return;bFilled=true;
- $("bSu").innerHTML='<option value="">اختر</option>'+[...READY].sort((a,b)=>a-b).map(i=>`<option value="${i}">${ar(i)}. ${DATA.SN[i-1][0]}</option>`).join("");
- $("bPg").innerHTML='<option value="">اختر</option>'+Array.from({length:20},(_,k)=>562+k).map(p=>`<option value="${p}">صفحة ${ar(p)} · ${pgSuras29(p).map(s=>DATA.SN[s-1][0]).join("، ")}</option>`).join("")+Array.from({length:23},(_,k)=>k+2).map(p=>`<option value="${p}">صفحة ${ar(p)} · ${pgSuras(p).map(s=>DATA.SN[s-1][0]).join("، ")}</option>`).join("")}
-$("bSu").onchange=e=>{const v=+e.target.value;e.target.value="";if(v&&READY.has(v))openSura(v,"mushaf")};
+ $("bSu").innerHTML='<option value="">اختر</option>'+DATA.SN.map((s,i)=>i+1).map(i=>`<option value="${i}">${ar(i)}. ${DATA.SN[i-1][0]}</option>`).join("");
+ $("bPg").innerHTML='<option value="">اختر</option>'+Array.from({length:30},(_,k)=>k+1).map(j=>{const[a,b]=jzPages(j);return `<optgroup label="الجزء ${ar(j)}">`+Array.from({length:b-a+1},(_,k)=>a+k).map(p=>`<option value="${p}">صفحة ${ar(p)}${p>=582?` (${ar(p-580)} في مصحف التهجي)`:""} · ${pageSuras(p).map(s=>DATA.SN[s-1][0]).join("، ")}</option>`).join("")+"</optgroup>"}).join("")}
+$("bSu").onchange=e=>{const v=+e.target.value;e.target.value="";if(!v)return;if(READY.has(v))openSura(v,"mushaf");else qToast(`سورة ${DATA.SN[v-1][0]} لم تُضف بعد، قريبًا إن شاء الله`)};
 $("bJz").onchange=()=>drawSuras();
-$("bPg").onchange=e=>{const v=+e.target.value;e.target.value="";if(v>=562&&v<=581)openSura(pgSuras29(v)[0],"mushaf",v);else if(v)openSura(pgSuras(v)[0],"mushaf")};
+$("bPg").onchange=e=>{const v=+e.target.value;e.target.value="";if(!v)return;if(v>=562&&v<=581)openSura(pgSuras29(v)[0],"mushaf",v);else if(v>=582)openSura(pgSuras(v-580)[0],"mushaf");else qToast(`الصفحة ${ar(v)} من الجزء ${ar(pageJz(v))} لم تُضف بعد، قريبًا إن شاء الله`)};
 const NRM=t=>t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ة/g,"ه");
 let AW=null,aqT=0,aqG=0;
 async function ayahSearch(){const q=NRM($("aq").value.trim()),box=$("aqR"),g=++aqG;if(q.length<2){box.hidden=true;box.innerHTML="";$("slist").hidden=false;return}
@@ -2186,6 +2193,15 @@ go("home");
  .pgF:has(svg){border:2px solid var(--g);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--gold);border-radius:6px;padding:8px}
 }
 .pgF[hidden]{display:none!important}
+/* الشاشات العريضة القصيرة: الصفحة تأخذ عرض المساحة المتاحة لا ارتفاع الشاشة وحده، وتُقرأ بالتمرير */
+@media (min-width:1024px){
+ #sura:not(.learn) #pg:not(.big) svg{height:max(calc(100vh / var(--z,1) - 236px),min(1100px,calc((100vw / var(--z,1) - 380px) / .74)))}
+}
+@media (min-width:1280px) and (min-height:600px){
+ #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg,.pgF img,.pgF svg{height:max(calc(100vh / var(--z,1) - 236px),calc((100vw / var(--z,1) - 400px) / 2 / .74))}
+}
+/* صفحتا كتاب المؤلف المتقابلتان بالحجم نفسه: لا إطار إضافي حول صورة الصفحة المقابلة */
+.pgF:has(image),.pgF:has(img){border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
 @media (min-width:1600px) and (min-height:760px){:root{--z:1.2}}
 @media (min-width:2100px) and (min-height:1000px){:root{--z:1.4}}
 @media (min-width:1600px) and (min-height:760px){
