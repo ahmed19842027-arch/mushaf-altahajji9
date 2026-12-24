@@ -274,3 +274,142 @@ def framed_file(sid):
     dfs = dfs[dfs.index('</symbol>') + 9:]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" class="frp" viewBox="0 0 {PW} {PH*len(pages)}" role="img" aria-label="سورة {NAMES[sid]}">'
             f'<style>{css}.mono .wd use{{fill:#231f20}}</style><defs>{mk}{dfs}</defs>{"".join(out)}</svg>')
+
+
+# ---------------------------------------------------------------------------
+# Juz Tabarak in the printed Madinah mushaf's own letter shapes (QPC V2 page fonts of the King Fahd Complex),
+# as on the author's Juz Amma pages; each word coloured letter by letter (see /home/claude/qpc/qcolor.py).
+sys.path.insert(0, '/home/claude/qpc')
+QF = '/home/claude/qpc/fonts/QPC2/'
+QSP = 560                      # word space in QPC units (2500 per em)
+def qpc_words(p):
+    import qcolor as QC
+    f, gs, cm, up = QC.qfont(QF + f'p{p:03d}.woff2')
+    return QC, gs, cm
+def qpc_scale():
+    """one scale for the whole juz: the widest printed line fills the book's text width"""
+    m = 0
+    for s2 in range(67, 78):
+        for p in pages_of(s2):
+            QC, gs, cm = qpc_words(p)
+            for l in load(p):
+                if l['type'] != 'text': continue
+                ws = [c for w in l['words'] for c in w['qpcV2'] if c != ' ']
+                m = max(m, sum(gs[cm[ord(c)]].width for c in ws))
+    return (TX1 - TX0) / m
+QDEF = {}
+def qdef(key, d):
+    if key not in QDEF: QDEF[key] = (f'q{len(QDEF)}', d)
+    return QDEF[key][0]
+def qpc_line(out, l, p, y, s):
+    """draw one printed line at baseline y (page px): words coloured, verse markers in the book's style"""
+    QC, gs, cm = qpc_words(p)
+    its = []
+    for w in l['words']:
+        cs = [c for c in w['qpcV2'] if c != ' ']
+        loc = w['location']; sid, a, i = map(int, loc.split(':'))
+        if DIG.fullmatch(w['word']):
+            its.append(('ay', a, gs[cm[ord(cs[-1])]].width)); continue
+        its.append(('w', loc, gs[cm[ord(cs[0])]].width, cm[ord(cs[0])]))
+        if len(cs) > 1: its.append(('ay', a, gs[cm[ord(cs[-1])]].width))
+    nat = sum(it[2] for it in its); gaps = len(its) - 1
+    s = min(s, (TX1 - TX0) / nat)          # the book's size; a longer printed line is set a little smaller to fit
+    full = (TX1 - TX0) / s
+    sp = (full - nat) / gaps if gaps and nat > 0.75 * full else QSP
+    x = TX1 / s if sp != QSP else (TX0 + (TX1 - TX0) / 2) / s + (nat + QSP * gaps) / 2
+    W = S_CACHE.setdefault('q', {})
+    for it in its:
+        x -= it[2]
+        if it[0] == 'ay':
+            mw = it[2] * s; X = x * s; cy = y - 22
+            mh = mw * 74 / 60
+            out.append(f'<g class="ay" data-ay="{it[1]}"><use href="#ayahmark" x="{X:.1f}" y="{cy - mh/2:.1f}" width="{mw:.1f}" height="{mh:.1f}"/>')
+            digits(out, ar(it[1]), X + mw / 2, cy, mh * 0.28)
+            out.append('</g>')
+        else:
+            loc, name = it[1], it[3]; sid, a, i = map(int, loc.split(':'))
+            txt = words_of(sid)[a][i - 1]
+            pieces = QC.color_word(txt, QC.ppath(gs, name))
+            X = x * s; w = it[2] * s
+            out.append(f'<g class="wd" data-w="{txt}" data-k="{loc}"><rect x="{X:.1f}" y="{y - 95:.1f}" width="{w:.1f}" height="125" fill="transparent"/>')
+            for k, path in pieces.items():
+                gid = qdef((p, name, k), QC.svgd(path))
+                out.append(f'<use href="#{gid}" transform="translate({X:.1f},{y:.1f}) scale({s:.5f},{-s:.5f})" class="k-{k}"/>')
+            out.append('</g>')
+        x -= sp
+def qpc_basmala(out, y, s):
+    import qcolor as QC
+    f, gs, cm, up = QC.qfont(QF + 'QPC2BSML.ttf')
+    names = [cm[0xFB51], cm[0xFB52], cm[0xFB53]]
+    import pathops as po
+    tot = po.Path(); x = 0
+    for n in names:
+        x -= gs[n].width; q = QC.ppath(gs, n); q.draw(QC._Shift(tot.getPen(), x, 0))
+    words = q_basm = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ'.split()
+    ks = []
+    for j, w in enumerate(words):
+        if j: ks.append('short')
+        ks += tag_al(w, char_kinds(w))
+    pieces = QC.color_word(' '.join(words), tot, ks=ks)
+    sc = 580 / -x; X = (TX0 + TX1) / 2 - x * sc / 2
+    for k, path in pieces.items():
+        gid = qdef(('bsml', k), QC.svgd(path))
+        out.append(f'<use href="#{gid}" transform="translate({X:.1f},{y:.1f}) scale({sc:.5f},{-sc:.5f})" class="k-{k}"/>')
+def qpc_file(sid, strokew=0):
+    global MARK_RATIO
+    S.PATHS.clear(); S.CLIPS.clear(); S.IDS.clear(); _DP.clear(); QDEF.clear()
+    s = 0.0274; width = 1000                 # measured on the author's Juz Amma pages
+    out = []; pages = pages_of(sid)
+    for k, p in enumerate(pages):
+        y0 = k * PH; L = load(p)
+        first = next(int(w['location'].split(':')[0]) for l in L for w in l.get('words', []))
+        top = first if not (L[0]['type'] == 'surah-header') else int(L[0]['surah'])
+        out.append(f'<g class="pgx" data-p="{p}" data-y="{y0}" data-h="{PH}"><g transform="translate(0,{y0})">'
+                   f'<image href="img/frm.webp" x="0" y="0" width="{PW}" height="{PH}"/>')
+        qpc_name(out, top, 245, 50, 60, 226)
+        utext(out, JUZ29, 1063, 48, 58, maxw=236)
+        mx0, my0, mx1, my1 = (1231, 424, 1296, 507) if p % 2 else (14, 422, 80, 504)
+        out.append(f'<rect x="{mx0+1}" y="{my0+1}" width="{mx1-mx0-2}" height="{my1-my0-2}" rx="11" fill="#fff" stroke="#1a1a1a" stroke-width="2.6"/>')
+        cx = (mx0 + mx1) / 2
+        utext(out, 'ٱلۡجُزۡءُ', cx + 9, my0 + 26, 22, maxw=36); digits(out, ar(29), cx - 19, my0 + 26, 11)
+        utext(out, 'ٱلۡحِزۡبُ', cx + 9, my0 + 58, 22, maxw=36); digits(out, ar(57 if p < 572 else 58), cx - 19, my0 + 58, 11)
+        digits(out, ar(p), 655, 2036, 30)
+        for i, l in enumerate(L):
+            y = BASE0 + LSTEP * i
+            if l['type'] == 'surah-header':
+                sh = int(l['surah']); bx = (PW - 1116) / 2; by = y - 10 - 69
+                out.append(f'<g class="sh" data-s="{sh}"><image href="img/bnr.webp" x="{bx:.1f}" y="{by:.1f}" width="1116" height="138"/>')
+                qpc_name(out, sh, bx + 558, by + 66, 108, 460)
+                digits(out, ar(sh), bx + 980, by + 94, 22); digits(out, ar(ayas_of(sh)), bx + 133, by + 94, 22); out.append('</g>')
+            elif l['type'] == 'basmala': qpc_basmala(out, y, s)
+            else: qpc_line(out, l, p, y, s)
+        out.append('</g></g>')
+    css = ''.join(f'.k-{k}{{fill:{c}}}' for k, c in COL.items())
+    if strokew: css += ''.join(f'.qp .k-{k}{{stroke:{c}}}' for k, c in COL.items()) + f'.qp use{{stroke-width:{strokew};stroke-linejoin:round}}'
+    mk = f'<symbol id="ayahmark" viewBox="0 0 60 74" preserveAspectRatio="none"><path fill="#a8a8a8" d="{_MK["g"]}"/><path fill="#1a1a1a" d="{_MK["b"]}"/></symbol>'
+    dfs = S.defs().replace('<defs>', '').replace('</defs>', ''); dfs = dfs[dfs.index('</symbol>') + 9:]
+    qd = ''.join(f'<path id="{i}" d="{d}"/>' for i, d in QDEF.values())
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" class="frp qp" viewBox="0 0 {PW} {PH*len(pages)}" role="img" aria-label="سورة {NAMES[sid]}">'
+            f'<style>{css}.mono .wd use{{fill:#231f20;stroke:#231f20}}</style><defs>{mk}{dfs}{qd}</defs>{"".join(out)}</svg>')
+_SNF = None
+def qpc_name(out, sid, cx, cy, h, maxw):
+    """the sura name in the printed mushaf's own calligraphy (QPC «Surahs» font), coloured letter by letter"""
+    global _SNF
+    import qcolor as QC, uharfbuzz as hb
+    if _SNF is None:
+        f, gs, cm, up = QC.qfont('/home/claude/qpc/fonts/Surahs.ttf')
+        face = hb.Face(hb.Blob.from_file_path('/home/claude/qpc/fonts/Surahs.ttf')); _SNF = (gs, f.getGlyphOrder(), hb.Font(face), up)
+    gs, go, hf, up = _SNF
+    buf = hb.Buffer(); buf.add_str('sura%03d' % sid); buf.guess_segment_properties(); hb.shape(hf, buf, {})
+    name = go[buf.glyph_infos[-1].codepoint]
+    path = QC.ppath(gs, name); b = QC.bounds(path)
+    txt = UNAMES.get(sid, 'سُورَةُ ' + NAMES[sid]); ws = txt.split(); ks = []
+    for j, w in enumerate(ws):
+        if j: ks.append('short')
+        ks += tag_al(w, char_kinds(w))
+    pieces = QC.color_word(txt, path, ks=ks)
+    sc = min(h / (b[3] - b[1]), maxw / (b[2] - b[0]))
+    X = cx - (b[0] + b[2]) / 2 * sc; Y = cy + (b[1] + b[3]) / 2 * sc
+    for k, p in pieces.items():
+        gid = qdef(('sn', sid, k), QC.svgd(p))
+        out.append(f'<use href="#{gid}" transform="translate({X:.1f},{Y:.1f}) scale({sc:.5f},{-sc:.5f})" class="k-{k}"/>')
