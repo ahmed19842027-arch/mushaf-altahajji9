@@ -87,6 +87,17 @@ def book_rules(word, ch, out, segi, base, W):
                     if DAG_ in sm:
                         for k in marks(s0):
                             if ch[k] in (DAG_, MAD_): out[k] = 'long'
+                    # F. the vowel on a shadda letter opens the next syllable, so it takes that syllable's colour:
+                    #    green before a madd (مَّآءٗ), red before a closing sakin (مَّعۡلُومٍ), pink before a closing open taa
+                    nxt = None
+                    if after: nxt = 'long'
+                    elif DAG_ in sm: nxt = 'long'
+                    elif si + 1 < len(W) and W[si + 1][0] in ('sakin', 'maftuha'):
+                        J2 = [j for j in range(n) if segi[j] == si + 1 and isbase(ch[j])]
+                        if J2 and any(ch[k] in "\u0652\u06e1" for k in marks(J2[0])): nxt = W[si + 1][0]
+                    if nxt:
+                        for k in marks(s0):
+                            if ch[k] in '\u064e\u064f\u0650': out[k] = nxt
     # D. final taa after a closed syllable or a shadda: open-taa pink
     if letters:
         lj = letters[-1]
