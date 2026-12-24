@@ -94,7 +94,7 @@ def book_rules(word, ch, out, segi, base, W):
                     elif DAG_ in sm: nxt = 'long'
                     elif si + 1 < len(W) and W[si + 1][0] in ('sakin', 'maftuha'):
                         J2 = [j for j in range(n) if segi[j] == si + 1 and isbase(ch[j])]
-                        if J2 and any(ch[k] in "\u0652\u06e1" for k in marks(J2[0])): nxt = W[si + 1][0]
+                        if J2 and any(ch[k] in "\u0652\u06e1" for k in marks(J2[0])): nxt = 'sakin'
                     if nxt:
                         for k in marks(s0):
                             if ch[k] in '\u064e\u064f\u0650': out[k] = nxt
@@ -104,6 +104,17 @@ def book_rules(word, ch, out, segi, base, W):
         if ch[lj] == 'ت' and out[lj] == 'short' and len(W) >= 2 and W[-2][0] in ('sakin', 'shadda'):
             out[lj] = 'maftuha'
             for k in marks(lj): out[k] = 'maftuha'
+    # G. a closing open taa with sukun (دُكَّتۡ، قَالَتۡ): the taa stays pink, its sukun is red,
+    #    and the letter and vowel that open the syllable before it are red (closed syllable)
+    for si, (kind, seg) in enumerate(W):
+        if kind != 'maftuha': continue
+        J = [j for j in range(n) if segi[j] == si and isbase(ch[j])]
+        if not J or ch[J[-1]] != 'ت' or not any(ch[k] in "\u0652\u06e1" for k in marks(J[-1])): continue
+        for k in marks(J[-1]):
+            if ch[k] in "\u0652\u06e1": out[k] = 'sakin'
+        for j in J[:-1]:
+            out[j] = 'sakin'
+            for k in marks(j): out[k] = 'sakin'
     # E. lam of «ال» after the prefix «لِ» (no hamzat wasl written): qamari black
     m = re.match('^([\u0648\u0641]?\u0644[\u0650\u0651]+)(\u0644\u06e1)', word)
     if m:
