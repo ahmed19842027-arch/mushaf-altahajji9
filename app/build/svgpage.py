@@ -162,10 +162,19 @@ def book_rules(word, ch, out, segi, base, W):
             if ch[k] in '\u064e\u064f\u0650': out[k] = 'short'
             elif ch[k] in TANS: out[k] = 'tanween'
             elif ch[k] in "\u0652\u06e1": out[k] = 'sakin'
+    # L. a dagger alif written after a tatweel on a shadda letter (صَٰٓفَّٰتٖ): a madd — the tatweel, the dagger alif
+    #    and the vowel on the shadda are green, like «مَّا»
+    for j in range(1, n - 1):
+        if ch[j] == '\u0640' and ch[j + 1] == DAG_ and out[j] == 'shadda':
+            out[j] = out[j + 1] = 'long'
+            k = j - 1
+            while k >= 0 and not isbase(ch[k]):
+                if ch[k] in '\u064e\u064f\u0650': out[k] = 'long'
+                k -= 1
     # J. waw or ya carrying a dagger alif (ٱلۡحَيَوٰةَ، ٱلصَّلَوٰةَ، ٱلزَّكَوٰةَ) is a madd: the letter with fatha
     #    before it and its fatha are green too (the author: «مد ممدود»)
     for j in range(1, n):
-        if ch[j] in '\u0648\u064a' and j + 1 < n and ch[j + 1] == DAG_ and out[j] == 'long':
+        if ch[j] in '\u0648\u064a\u0649' and j + 1 < n and ch[j + 1] == DAG_ and out[j] == 'long':
             k = j - 1
             while k >= 0 and not isbase(ch[k]): k -= 1
             if k >= 0 and out[k] == 'short' and '\u064e' in ch[k + 1:j]:
