@@ -171,6 +171,11 @@ def book_rules(word, ch, out, segi, base, W):
             while k >= 0 and not isbase(ch[k]):
                 if ch[k] in '\u064e\u064f\u0650': out[k] = 'long'
                 k -= 1
+    # M. hamza on alif with a madda (ٱلۡأٓخِرَةِ، ءَاتَىٰ written أٓ): the syllable ʾā is a madd — green, as in the book
+    for j in range(n - 1):
+        if ch[j] in '\u0623\u0622' and '\u0653' in ch[j + 1:j + 3] and out[j] != 'long':
+            out[j] = 'long'
+            for k in marks(j): out[k] = 'long'
     # J. waw or ya carrying a dagger alif (ٱلۡحَيَوٰةَ، ٱلصَّلَوٰةَ، ٱلزَّكَوٰةَ) is a madd: the letter with fatha
     #    before it and its fatha are green too (the author: «مد ممدود»)
     for j in range(1, n):
