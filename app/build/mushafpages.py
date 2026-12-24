@@ -412,6 +412,8 @@ def qpc_file(sid, strokew=0):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" class="frp qp" viewBox="0 0 {PW} {PH*len(pages)}" role="img" aria-label="سورة {NAMES[sid]}">'
             f'<style>{css}.mono .wd use{{fill:#231f20;stroke:#231f20}}</style><defs>{mk}{dfs}{qd}</defs>{"".join(out)}</svg>')
 _SNF = None
+# hand corrections to the calligraphic sura names (font units of Surahs.ttf)
+NAMEBOX = {67: [[470, 560, 590, 720, 'sakin'], [780, 250, 852, 410, 'sakin'], [488, 445, 552, 530, 'sakin']]}
 def qpc_name(out, sid, cx, cy, h, maxw):
     """the sura name in the printed mushaf's own calligraphy (QPC «Surahs» font), coloured letter by letter"""
     global _SNF
@@ -428,6 +430,9 @@ def qpc_name(out, sid, cx, cy, h, maxw):
         if j: ks.append('short')
         ks += tag_al(w, char_kinds(w))
     pieces = QC.color_word2(txt, path, ks=ks)
+    if sid in NAMEBOX:
+        import seg as SG
+        pieces = SG.apply_boxes(path, pieces, NAMEBOX[sid])
     sc = min(h / (b[3] - b[1]), maxw / (b[2] - b[0]))
     X = cx - (b[0] + b[2]) / 2 * sc; Y = cy + (b[1] + b[3]) / 2 * sc
     for k, p in pieces.items():
