@@ -173,9 +173,17 @@ def _feat(mask):
     top = np.where(mask.any(0), (np.where(mask, ys, H).min(0)) / H, 0.5)
     bot = np.where(mask.any(0), (np.where(mask, ys, -1).max(0)) / H, 0.5)
     return np.stack([cnt * 2, top, bot], 1).astype(np.float32)
-def color_word2(text, qpath, R=48, ks=None, warp=True, whole=True, band=0.12, pen=1.0, order=True, flow=True):
+NOLIG = {'liga': False, 'rlig': False, 'calt': False, 'dlig': False, 'clig': False}
+def shape_plain(text, ks):
+    """the digital word with every letter as its own glyph (no ligatures), so each glyph has exactly one colour"""
+    t = text.translate(S.STACK); gl = S._run(t, NOLIG); out = []; x = 0
+    for info, pos in gl:
+        k = ks[info.cluster] if info.cluster < len(ks) else 'short'
+        out.append((S.ORDER[info.codepoint], x + pos.x_offset, pos.y_offset, k, None, pos.x_advance)); x += pos.x_advance
+    return out, x
+def color_word2(text, qpath, R=48, ks=None, warp=True, whole=True, band=0.12, pen=1.0, order=True, flow=True, plain=True):
     from scipy import ndimage
-    ks = ks or tag_al(text, char_kinds(text)); g, adv = shape(text, ks)
+    ks = ks or tag_al(text, char_kinds(text)); g, adv = shape_plain(text, ks) if plain else shape(text, ks)
     base, marks = [], []
     for name, x, y, k, parts, a in g:
         k = k or 'short'; p = hafs_piece_path(name)
@@ -242,6 +250,18 @@ def color_word2(text, qpath, R=48, ks=None, warp=True, whole=True, band=0.12, pe
     Fb = vor(Lbw, 6.0); Fa = vor(Law)
     zone = cv2.dilate(Qs.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     F = np.where(zone, Fa, Fb)
+    # the lam of «ال» is a single upright stroke: its colour stays on the stroke's own columns and does not run
+    # into the letter it joins (لحـ، لعـ، لغـ)
+    for kname in ('qamari', 'shamsi'):
+        for l in [LAB(kname), LAB(kname + ' g-al')]:
+            m_ = (F == l) & Qb
+            if m_.sum() < 10: continue
+            col = m_.sum(0); c = int(col.argmax())
+            dt = cv2.distanceTransform(Qb.astype(np.uint8), cv2.DIST_L2, 3); sw = max(3, int(2 * np.median(dt[m_]) + 2))
+            bad = m_.copy(); bad[:, max(0, c - sw):c + sw + 1] = False
+            if bad.any():
+                Fo = np.where(F == l, 0, Fb); Fo = vor(Fo) if (Fo > 0).any() else Fo
+                F = np.where(bad, Fo, F)
     # the printed word keeps most letters as their own shapes: a shape (outline with its holes) whose pixels mostly
     # take one colour is given that colour whole, so no letter is cut in two; merged letters keep the pixel split
     out = {}
@@ -318,22 +338,24 @@ def apply_overrides(loc, qpath, out):
     cs = _split_contours(qpath); ar_ = [_area(c) for c in cs]; mx = max(ar_)
     body = _from_ops([c for c, a in zip(cs, ar_) if a >= 0.08 * mx])
     for fx in fixes:
+        fx = list(fx); allp = fx[-1] == 'all'
+        if allp: fx = fx[:-1]
         x0, x1 = fx[0], fx[1]; y0, y1 = (fx[2], fx[3]) if len(fx) == 5 else (-9000, 9000); k = fx[-1]
         r = po.Path(); rp = r.getPen(); rp.moveTo((x0, y0)); rp.lineTo((x1, y0)); rp.lineTo((x1, y1)); rp.lineTo((x0, y1)); rp.closePath()
-        cut = po.op(body, r, po.PathOp.INTERSECTION)
+        cut = po.op(qpath if allp else body, r, po.PathOp.INTERSECTION)
         for kk in list(out): out[kk] = po.op(out[kk], cut, po.PathOp.DIFFERENCE)
         out[k] = po.op(out[k], cut, po.PathOp.UNION) if k in out else cut
     return out
 
 
 LAST_TV = 0.0
-def color_word3(text, qpath, **kw):
+def color_word3(text, qpath, loc=None, **kw):
     """color_word2 plus a check: the share of each colour in the printed word against the digital word
     (total variation; 0 = same proportions). Large values mark words to review by eye."""
     global LAST_TV
     ks = kw.pop('ks', None) or tag_al(text, char_kinds(text))
-    out = color_word2(text, qpath, ks=ks, **kw)
-    g, adv = shape(text, ks)
+    out = color_final(loc, text, qpath, ks=ks, **kw) if loc else color_word2(text, qpath, ks=ks, **kw)
+    g, adv = shape_plain(text, ks)
     dig = {}
     for name, x, y, k, parts, a in g:
         k = (k or 'short').split(' ')[0]
@@ -358,3 +380,18 @@ def _area_path(path):
                 x = np.array([q[0] for q in pts]); y = np.array([q[1] for q in pts]); tot += 0.5 * (x * np.roll(y, -1) - np.roll(x, -1) * y).sum()
             pts = []
     return tot
+
+
+VARIANTS = [dict(), dict(flow=False), dict(plain=False), dict(plain=False, flow=False), dict(warp=False, flow=False),
+            dict(warp=False), dict(R=64), dict(band=0.25, pen=0.5)]
+def color_final(loc, text, qpath, **kw):
+    """the colouring used on the pages: the default fitting, or the variant / boxes chosen for this word by review"""
+    fx = _OV.get(loc)
+    v = fx.get('v', 0) if isinstance(fx, dict) else 0
+    out = color_word2(text, qpath, **{**VARIANTS[v], **kw})
+    boxes = fx.get('b', []) if isinstance(fx, dict) else (fx or [])
+    if boxes:
+        sv = _OV.get(loc); _OV[loc] = boxes
+        try: out = apply_overrides(loc, qpath, out)
+        finally: _OV[loc] = sv
+    return out

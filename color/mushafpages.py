@@ -329,7 +329,7 @@ def qpc_line(out, l, p, y, s):
         else:
             loc, name = it[1], it[3]; sid, a, i = map(int, loc.split(':'))
             txt = words_of(sid)[a][i - 1]
-            qp_ = QC.ppath(gs, name); pieces = QC.apply_overrides(loc, qp_, QC.color_word2(txt, qp_))
+            qp_ = QC.ppath(gs, name); pieces = QC.color_final(loc, txt, qp_)
             X = x * s; w = it[2] * s
             out.append(f'<g class="wd" data-w="{txt}" data-k="{loc}"><rect x="{X:.1f}" y="{y - 95:.1f}" width="{w:.1f}" height="125" fill="transparent"/>')
             for k, path in pieces.items():
@@ -337,7 +337,14 @@ def qpc_line(out, l, p, y, s):
                 out.append(f'<use href="#{gid}" transform="translate({X:.1f},{y:.1f}) scale({s:.5f},{-s:.5f})" class="k-{k}"/>')
             out.append('</g>')
         x -= sp
+_BSM = None
 def qpc_basmala(out, y, s):
+    """the basmala exactly as coloured in the author's book (cut from his Juz Amma page)"""
+    global _BSM
+    import base64
+    if _BSM is None: _BSM = base64.b64encode(open('/home/claude/qpc/bsm.png', 'rb').read()).decode()
+    out.append(f'<image href="data:image/png;base64,{_BSM}" x="{(PW - 575) / 2:.1f}" y="{y - 13 - 42:.1f}" width="575" height="85"/>')
+def qpc_basmala_glyph(out, y, s):
     import qcolor as QC
     f, gs, cm, up = QC.qfont(QF + 'QPC2BSML.ttf')
     names = [cm[0xFB51], cm[0xFB52], cm[0xFB53]]
