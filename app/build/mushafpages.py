@@ -413,7 +413,7 @@ def qpc_file(sid, strokew=0):
             f'<style>{css}.mono .wd use{{fill:#231f20;stroke:#231f20}}</style><defs>{mk}{dfs}{qd}</defs>{"".join(out)}</svg>')
 _SNF = None
 # hand corrections to the calligraphic sura names (font units of Surahs.ttf)
-NAMEBOX = {67: [[470, 560, 590, 720, 'sakin'], [780, 250, 852, 410, 'sakin'], [488, 445, 552, 530, 'sakin']]}
+NAMEBOX = {67: [[470, 560, 590, 720, 'sakin'], [780, 250, 852, 410, 'sakin'], [488, 445, 552, 530, 'sakin'], [1350, 380, 1470, 505, 'long'], [495, 280, 556, 410, 'sakin']]}
 def qpc_name(out, sid, cx, cy, h, maxw):
     """the sura name in the printed mushaf's own calligraphy (QPC «Surahs» font), coloured letter by letter"""
     global _SNF
