@@ -251,14 +251,41 @@ def shape(text, kinds=None):
                 cand = [n for n in (nxt_name + '.medi', nxt_name + '.fina', nxt_name) if n in GS]
                 from fontTools.pens.boundsPen import BoundsPen as _BP
                 bp = _BP(GS); GS[cand[0]].draw(bp) if cand else None
-                t = cs[main][1][3] * 0.40 if not nxt_name.startswith(('afii57409', 'afii57410', 'afii57411', 'afii57413', 'afii57415')) else (bp.bounds[3] if cand and bp.bounds else 600) + 30  # lam over the next letter: the stem above 40% of the height
+                under = nxt_name.startswith(('afii57409', 'afii57410', 'afii57411', 'afii57413', 'afii57415'))
+                t = cs[main][1][3] * 0.40 if not under else (bp.bounds[3] if cand and bp.bounds else 600) + 30  # lam over the next letter: the stem above 40% of the height
+                ax = 'y'
+                if not under:
+                    # the author: the whole lam takes its colour, from the top of its stem down to where it joins
+                    # the next letter — so cut by a vertical line at the left edge of the stem
+                    mp = _po.Path(); mpen = mp.getPen()
+                    for op, args in cs[main][0]: getattr(mpen, op)(*args)
+                    hgt = cs[main][1][3]; band = _po.Path(); bpn = band.getPen()
+                    bpn.moveTo((-6000, hgt * 0.55)); bpn.lineTo((12000, hgt * 0.55)); bpn.lineTo((12000, hgt * 0.7)); bpn.lineTo((-6000, hgt * 0.7)); bpn.closePath()
+                    sb = _po.op(mp, band, _po.PathOp.INTERSECTION).bounds
+                    if sb and sb[2] - sb[0] < hgt * 0.4:
+                        # a next letter that runs under the lam and out past its right side (ج ح خ م):
+                        # the lam ends where that letter's top begins
+                        rb = _po.Path(); rpn = rb.getPen(); R0 = sb[2] + 25
+                        rpn.moveTo((R0, -6000)); rpn.lineTo((12000, -6000)); rpn.lineTo((12000, hgt * 0.5)); rpn.lineTo((R0, hgt * 0.5)); rpn.closePath()
+                        right = _po.op(mp, rb, _po.PathOp.INTERSECTION).bounds
+                        import os
+                        if os.environ.get("LAMDBG"): print("LAMDBG", g[0], nxt_name, right, sb, hgt)
+                        if right and right[2] - right[0] > 80:
+                            t = (bp.bounds[3] if cand and bp.bounds else hgt * 0.4) + 30
+                        else:
+                            ax = 'band'; L, R = round(sb[0] - 6), round(sb[2] + 6)
+                pre = g[0] + ('@c' + str(main) if len(cs) > 1 else '')
+                if ax == 'band':
+                    out.append([pre + '@b%d_%d' % (L, R), g[1], g[2], parts[0][2], None, adv, g[6]])
+                    out.append([pre + '@n%d_%d' % (L, R), g[1], g[2], parts[1][2], None, adv, g[6]])
+                    continue
                 if len(cs) > 1:
                     keep = [str(main)]
-                    out.append([g[0] + '@c' + str(main) + '@y>' + str(round(t)), g[1], g[2], parts[0][2], None, adv, g[6]])
-                    out.append([g[0] + '@c' + str(main) + '@y<' + str(round(t)), g[1], g[2], parts[1][2], None, adv, g[6]])
+                    out.append([g[0] + '@c' + str(main) + '@' + ax + '>' + str(round(t)), g[1], g[2], parts[0][2], None, adv, g[6]])
+                    out.append([g[0] + '@c' + str(main) + '@' + ax + '<' + str(round(t)), g[1], g[2], parts[1][2], None, adv, g[6]])
                 else:
-                    out.append([g[0] + '@y>' + str(round(t)), g[1], g[2], parts[0][2], None, adv, g[6]])
-                    out.append([g[0] + '@y<' + str(round(t)), g[1], g[2], parts[1][2], None, adv, g[6]])
+                    out.append([g[0] + '@' + ax + '>' + str(round(t)), g[1], g[2], parts[0][2], None, adv, g[6]])
+                    out.append([g[0] + '@' + ax + '<' + str(round(t)), g[1], g[2], parts[1][2], None, adv, g[6]])
                 continue
             out.append([mname, g[1], g[2], g[3], parts, adv, g[6]])
         glyphs = out
@@ -327,9 +354,19 @@ def glyph_piece(name):
         from fontTools.pens.recordingPen import DecomposingRecordingPen as _D
         r = _D(GS); GS[base].draw(r); r.replay(pen)
     if yspec:
-        t = float(yspec[2:]); rect = _po.Path(); rp = rect.getPen()
-        y0, y1 = (t, 6000) if yspec[1] == '>' else (-6000, t)
-        rp.moveTo((-6000, y0)); rp.lineTo((12000, y0)); rp.lineTo((12000, y1)); rp.lineTo((-6000, y1)); rp.closePath()
+        t = float(yspec[2:]) if yspec[0] in 'xy' else 0; rect = _po.Path(); rp = rect.getPen()
+        if yspec[0] in 'bn':  # 'bL_R': the ink between x = L and x = R (a lam's stem, full height); 'nL_R': the rest
+            L, R = map(float, yspec[1:].split('_'))
+            rp.moveTo((L, -6000)); rp.lineTo((R, -6000)); rp.lineTo((R, 6000)); rp.lineTo((L, 6000)); rp.closePath()
+            path = _po.op(path, rect, _po.PathOp.INTERSECTION if yspec[0] == 'b' else _po.PathOp.DIFFERENCE)
+            sp = SVGPathPen(None); path.draw(sp); bp = _BPen(None); path.draw(bp)
+            _GP[name] = (sp.getCommands(), bp.bounds); return _GP[name]
+        if yspec[0] == 'x':   # 'x>T' / 'x<T': the outline cut by the vertical line x = T
+            x0, x1 = (t, 12000) if yspec[1] == '>' else (-6000, t)
+            rp.moveTo((x0, -6000)); rp.lineTo((x1, -6000)); rp.lineTo((x1, 6000)); rp.lineTo((x0, 6000)); rp.closePath()
+        else:
+            y0, y1 = (t, 6000) if yspec[1] == '>' else (-6000, t)
+            rp.moveTo((-6000, y0)); rp.lineTo((12000, y0)); rp.lineTo((12000, y1)); rp.lineTo((-6000, y1)); rp.closePath()
         path = _po.op(path, rect, _po.PathOp.INTERSECTION)
     sp = SVGPathPen(None); path.draw(sp); bp = _BPen(None); path.draw(bp)
     _GP[name] = (sp.getCommands(), bp.bounds); return _GP[name]
