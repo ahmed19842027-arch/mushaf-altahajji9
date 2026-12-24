@@ -289,24 +289,39 @@ def contours(name):
                 cs.append((cur, (min(xs), min(ys), max(xs), max(ys)))); cur = []
         _CT[name] = cs
     return _CT[name]
-YCLIP = {}
+import pathops as _po
+from fontTools.pens.boundsPen import BoundsPen as _BPen
+_GP = {}
+def glyph_piece(name):
+    """(svg path d, bounds) for a glyph or a piece of one: 'g@c1.3' (those contours), 'g@y>T' / 'g@y<T'
+    (the outline cut at height T, computed exactly), or both 'g@c1@y>T'"""
+    if name in _GP: return _GP[name]
+    base, _, spec = name.partition('@')
+    cspec, _, yspec = spec.partition('@') if spec.startswith('c') else ('', '', spec)
+    path = _po.Path(); pen = path.getPen()
+    if cspec:
+        keep = {int(i) for i in cspec[1:].split('.')}
+        for i, (ops, _) in enumerate(contours(base)):
+            if i in keep:
+                for op, args in ops: getattr(pen, op)(*args)
+    else:
+        from fontTools.pens.recordingPen import DecomposingRecordingPen as _D
+        r = _D(GS); GS[base].draw(r); r.replay(pen)
+    if yspec:
+        t = float(yspec[2:]); rect = _po.Path(); rp = rect.getPen()
+        y0, y1 = (t, 6000) if yspec[1] == '>' else (-6000, t)
+        rp.moveTo((-6000, y0)); rp.lineTo((12000, y0)); rp.lineTo((12000, y1)); rp.lineTo((-6000, y1)); rp.closePath()
+        path = _po.op(path, rect, _po.PathOp.INTERSECTION)
+    sp = SVGPathPen(None); path.draw(sp); bp = _BPen(None); path.draw(bp)
+    _GP[name] = (sp.getCommands(), bp.bounds); return _GP[name]
 def gpath(name):
-    """name, or a piece of a glyph: 'glyph@c1.3' (those contours) or 'glyph@y>T' / 'glyph@y<T' (clipped at y=T)"""
     if name not in PATHS:
-        base, _, spec = name.partition('@')
-        spec, _, yspec = spec.partition('@') if spec.startswith('c') else (spec, '', '')
-        if yspec: YCLIP[name] = (yspec[1], float(yspec[2:]))
-        pen = SVGPathPen(GS)
-        if spec.startswith('c'):
-            keep = {int(i) for i in spec[1:].split('.')}
-            for i, (ops, _) in enumerate(contours(base)):
-                if i in keep:
-                    for op, args in ops: getattr(pen, op)(*args)
+        if '@' in name: PATHS[name] = glyph_piece(name)[0]
         else:
-            GS[base].draw(pen)
-            if spec.startswith('y'): YCLIP[name] = (spec[1], float(spec[2:]))
-        PATHS[name] = pen.getCommands(); IDS[name] = f'g{len(IDS)}'
+            pen = SVGPathPen(GS); GS[name].draw(pen); PATHS[name] = pen.getCommands()
+        IDS[name] = f'g{len(IDS)}'
     return IDS[name]
+YCLIP = {}
 CLIPS = []
 def clip(x, w2, y, h):
     CLIPS.append(f'<clipPath id="c{len(CLIPS)}" clipPathUnits="userSpaceOnUse"><rect x="{x:.1f}" y="{y:.1f}" width="{w2 - x:.1f}" height="{h:.1f}"/></clipPath>')
