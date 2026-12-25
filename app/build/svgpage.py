@@ -41,6 +41,23 @@ def char_kinds(word):
         for k in range(i, len(word)): out[k] = 'tanween'
     return out
 
+# a doubled letter followed by a silent letter (مِّنۡ، مِمَّنۡ): the doubled letter and its shadda stay brown, but its vowel
+# is said with the silent letter after it, so the vowel takes the silent letter's red (author, 25 Dec 2026)
+_char_kinds_b2 = char_kinds
+VOW = '\u064e\u064f\u0650'
+def char_kinds(word):
+    out = _char_kinds_b2(word)
+    for j, c in enumerate(word):
+        if c != '\u0651' or out[j] != 'shadda': continue
+        b = j
+        while b > 0 and not isbase(word[b]): b -= 1
+        n = j + 1
+        while n < len(word) and not isbase(word[n]): n += 1
+        if n >= len(word) or out[n] != 'sakin': continue
+        for v in range(b + 1, n):
+            if word[v] in VOW and out[v] == 'shadda': out[v] = 'sakin'
+    return out
+
 def tag_al(word, ks):
     """ٱل + a sun letter or a doubled lam is one syllable (ٱلنَّ، ٱلَّ): its characters carry the class g-al,
     so the shadda lens and the sun-lam lens both show the whole syllable in its own colours"""
