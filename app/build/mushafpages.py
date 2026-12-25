@@ -283,6 +283,7 @@ def framed_file(sid):
 sys.path.insert(0, '/home/claude/qpc')
 QF = '/home/claude/qpc/fonts/QPC2/'
 QSP = 560                      # word space in QPC units (2500 per em)
+QMINSP = 280                   # the narrowest word space allowed on a justified line
 def qpc_words(p):
     import qcolor as QC
     f, gs, cm, up = QC.qfont(QF + f'p{p:03d}.woff2')
@@ -296,7 +297,8 @@ def qpc_scale():
             for l in load(p):
                 if l['type'] != 'text': continue
                 ws = [c for w in l['words'] for c in w['qpcV2'] if c != ' ']
-                m = max(m, sum(gs[cm[ord(c)]].width for c in ws))
+                # every word keeps at least half a word space from its neighbour, even on the fullest line
+                m = max(m, sum(gs[cm[ord(c)]].width for c in ws) + QMINSP * (len(ws) - 1))
     return (TX1 - TX0) / m
 QDEF = {}
 QCLIP = set()
@@ -324,8 +326,8 @@ def qpc_line(out, l, p, y, s):
         for c in cs[1:]:
             if c == cs[-1] and DIG.search(w['word']): its.append(('ay', a, gs[cm[ord(c)]].width))
             else: its.append(('wq', None, gs[cm[ord(c)]].width, cm[ord(c)]))
-    nat = sum(it[2] for it in its); gaps = len(its) - 1 - sum(1 for it in its if it[0] == 'wq')
-    s = min(s, (TX1 - TX0) / nat)          # the book's size; a longer printed line is set a little smaller to fit
+    nat = sum(it[2] for it in its); gaps = len(its) - 1
+    s = min(s, (TX1 - TX0) / (nat + QMINSP * gaps))   # the book's size; a fuller line is set a little smaller so every word keeps its space
     full = (TX1 - TX0) / s
     sp = (full - nat) / gaps if gaps and nat > 0.75 * full else QSP
     x = TX1 / s if sp != QSP else (TX0 + (TX1 - TX0) / 2) / s + (nat + QSP * gaps) / 2
@@ -358,7 +360,7 @@ def qpc_line(out, l, p, y, s):
                 gid = qdef((p, name, k), QC.svgd(path))
                 out.append(f'<use href="#{gid}" class="k-{k}"/>')
             out.append('</g></g>')
-        if not nxt_wq: x -= sp
+        x -= sp
 _BSM = None
 def qpc_basmala(out, y, s):
     """the basmala exactly as coloured in the author's book (cut from his Juz Amma page)"""
