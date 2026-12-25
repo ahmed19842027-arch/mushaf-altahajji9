@@ -144,11 +144,14 @@ def book_rules(word, ch, out, segi, base, W):
             out[j] = 'sakin'
             for k in marks(j): out[k] = 'sakin'
     # E. lam of «ال» after the prefix «لِ» (no hamzat wasl written): qamari black
-    m = re.match('^([\u0648\u0641]?\u0644[\u0650\u0651]+)(\u0644\u06e1)', word)
+    m = re.match('^((?:[\u0648\u0641]\u064e?)?\u0644[\u0650\u0651]+)(\u0644\u06e1)', word)
     if m:
         j = m.start(2); out[j] = 'qamari'; out[j + 1] = 'qamari'
+        sh = '\u0651' in word[:j]
         for k in range(0, j):
-            if out[k] == 'sakin': out[k] = 'short'
+            if k < word.index('\u0644'): continue
+            # لِّلۡ: the doubled lam, its shadda and its kasra are shadda brown (author, 25 Dec 2026); لِلۡ: short blue
+            if out[k] in ('sakin', 'short', 'shadda'): out[k] = 'shadda' if sh else 'short'
     # H. lam of «ال» after the prefix «لِ» before a sun letter (لِّلشَّيَٰطِينِ، لِلنَّاسِ): sun-lam yellow
     m = re.match('^([\u0648\u0641]?\u0644[\u0650\u0651]+)(\u0644)(?=[\u062a\u062b\u062f\u0630\u0631\u0632\u0633\u0634\u0635\u0636\u0637\u0638\u0644\u0646][\u064e\u064f\u0650]?\u0651)', word)
     if m:
