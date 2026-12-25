@@ -77,9 +77,13 @@ def color_seg(loc, text, qpath, spec):
                 if d < 40: k = kk
         if k is None and areas[i] < 0.08 * amax: k = majority(pc)      # a dot or a mark: one colour
         if k is not None: add(k, pc); continue
-        for kk, ap in auto.items():                                      # a letter body nobody marked: automatic colours
-            part = po.op(pc, ap, po.PathOp.INTERSECTION)
-            if abs(QC._area_path(part)) > 1: add(kk, part)
+        try:
+            for kk, ap in auto.items():                                  # a letter body nobody marked: automatic colours
+                part = po.op(pc, ap, po.PathOp.INTERSECTION)
+                if abs(QC._area_path(part)) > 1: add(kk, part)
+        except po.PathOpsError:
+            add(majority(pc), pc)
+    if int(loc.split(':')[0]) in (74, 75, 76, 77): out = cleanup(qpath, out)   # automatic cleanup first, hand fixes after
     # boxes: [x1,y1,x2,y2,kind] — the ink inside the rectangle takes that colour (later boxes win)
     for x1, y1, x2, y2, kk in spec.get('boxes', []):
         r = po.Path(); rp = r.getPen(); rp.moveTo((x1, y1)); rp.lineTo((x2, y1)); rp.lineTo((x2, y2)); rp.lineTo((x1, y2)); rp.closePath()
@@ -91,6 +95,7 @@ def color_seg(loc, text, qpath, spec):
         add(kk, ink)
     if spec.get('pens'): out = apply_pens(qpath, out, spec['pens'])
     if spec.get('cp'): out = apply_points(out, spec['cp'])
+    if int(loc.split(':')[0]) in (74, 75, 76, 77): out = cleanup(qpath, out)   # and again: slivers left at box edges
     return out
 
 def apply_boxes(qpath, out, boxes):
@@ -174,4 +179,48 @@ def apply_pens(qpath, out, pens):
             out[k] = po.op(out[k], line, po.PathOp.DIFFERENCE)
             if abs(QC._area_path(out[k])) < 1: del out[k]
         kk = pe['k']; out[kk] = po.op(out[kk], ink, po.PathOp.UNION) if kk in out else ink
+    return out
+
+
+# ---- automatic cleanup (25 Dec 2026): a separate mark takes one colour; a tiny fragment takes its neighbour's colour
+def _area(p): return abs(QC._area_path(p))
+def _box(b, m=0):
+    r = po.Path(); rp = r.getPen(); x1, y1, x2, y2 = b[0]-m, b[1]-m, b[2]+m, b[3]+m
+    rp.moveTo((x1, y1)); rp.lineTo((x2, y1)); rp.lineTo((x2, y2)); rp.lineTo((x1, y2)); rp.closePath(); return r
+def _put(out, k, p):
+    for kk in list(out):
+        out[kk] = po.op(out[kk], p, po.PathOp.DIFFERENCE)
+        if _area(out[kk]) < 1: del out[kk]
+    out[k] = po.op(out[k], p, po.PathOp.UNION) if k in out else p
+def cleanup(qpath, out, isl_fix=()):
+    total = _area(qpath)
+    for _, isl, _ in components({'x': qpath}):
+        ia = _area(isl)
+        parts = {}
+        for k, p in out.items():
+            x = po.op(isl, p, po.PathOp.INTERSECTION); xa = _area(x)
+            if xa > 1: parts[k] = (xa, x)
+        if len(parts) < 2: continue
+        if ia < 0.08 * total:
+            k = max(parts, key=lambda kk: parts[kk][0]); _put(out, k, isl); continue
+        for k, (xa, x) in list(parts.items()):
+            for _, comp, _ in components({k: x}):
+                ca = _area(comp)
+                if ca >= 0.012 * ia: continue
+                b = QC.bounds(comp); ring = po.op(po.op(isl, _box(b, 60), po.PathOp.INTERSECTION), comp, po.PathOp.DIFFERENCE)
+                best, ba = None, 0
+                for kk, p in out.items():
+                    if kk == k: continue
+                    a_ = _area(po.op(ring, p, po.PathOp.INTERSECTION))
+                    if a_ > ba: best, ba = kk, a_
+                if best: _put(out, best, comp)
+    for x, y, k in isl_fix:                    # reviewed: the whole island under the point takes this colour
+        for _, isl, _ in components({'x': qpath}):
+            if isl.contains((x, y)): _put(out, k, isl); break
+    return out
+
+def _isl(qpath, out, isl_fix):
+    for x, y, k in isl_fix:
+        for _, isl, _ in components({'x': qpath}):
+            if isl.contains((x, y)): _put(out, k, isl); break
     return out
