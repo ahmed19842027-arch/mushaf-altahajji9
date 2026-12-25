@@ -320,18 +320,22 @@ def qpc_line(out, l, p, y, s):
         if w['word'].startswith('\u06de') and len(cs) > 1:      # rub' al-hizb sign before the word: drawn as printed
             its.append(('hz', None, gs[cm[ord(cs[0])]].width, cm[ord(cs[0])])); cs = cs[1:]
         its.append(('w', loc, gs[cm[ord(cs[0])]].width, cm[ord(cs[0])]))
-        if len(cs) > 1: its.append(('ay', a, gs[cm[ord(cs[-1])]].width))
-    nat = sum(it[2] for it in its); gaps = len(its) - 1
+        # after the word: a pause mark (drawn as printed, in black) and/or the verse number
+        for c in cs[1:]:
+            if c == cs[-1] and DIG.search(w['word']): its.append(('ay', a, gs[cm[ord(c)]].width))
+            else: its.append(('wq', None, gs[cm[ord(c)]].width, cm[ord(c)]))
+    nat = sum(it[2] for it in its); gaps = len(its) - 1 - sum(1 for it in its if it[0] == 'wq')
     s = min(s, (TX1 - TX0) / nat)          # the book's size; a longer printed line is set a little smaller to fit
     full = (TX1 - TX0) / s
     sp = (full - nat) / gaps if gaps and nat > 0.75 * full else QSP
     x = TX1 / s if sp != QSP else (TX0 + (TX1 - TX0) / 2) / s + (nat + QSP * gaps) / 2
     W = S_CACHE.setdefault('q', {})
-    for it in its:
+    for n_, it in enumerate(its):
+        nxt_wq = n_ + 1 < len(its) and its[n_ + 1][0] == 'wq'
         x -= it[2]
-        if it[0] == 'hz':
+        if it[0] in ('hz', 'wq'):
             X = x * s
-            gid = qdef((p, it[3], 'hz'), QC.svgd(QC.ppath(gs, it[3])))
+            gid = qdef((p, it[3], it[0]), QC.svgd(QC.ppath(gs, it[3])))
             out.append(f'<use href="#{gid}" transform="translate({X:.1f},{y:.1f}) scale({s:.5f},{-s:.5f})" fill="#231f20"/>')
             x -= sp; continue
         if it[0] == 'ay':
@@ -354,7 +358,7 @@ def qpc_line(out, l, p, y, s):
                 gid = qdef((p, name, k), QC.svgd(path))
                 out.append(f'<use href="#{gid}" class="k-{k}"/>')
             out.append('</g></g>')
-        x -= sp
+        if not nxt_wq: x -= sp
 _BSM = None
 def qpc_basmala(out, y, s):
     """the basmala exactly as coloured in the author's book (cut from his Juz Amma page)"""
@@ -420,7 +424,7 @@ def qpc_file(sid, strokew=0):
             f'<style>{css}.mono .wd use{{fill:#231f20;stroke:#231f20}}</style><defs>{mk}{dfs}{qd}</defs>{"".join(out)}</svg>')
 _SNF = None
 # hand corrections to the calligraphic sura names (font units of Surahs.ttf)
-NAMEBOX = {67: [[470, 560, 590, 720, 'sakin'], [780, 250, 852, 410, 'sakin'], [680, 235, 790, 345, 'sakin'], [735, 585, 850, 725, 'qamari'], [488, 445, 552, 530, 'sakin'], [1350, 380, 1470, 505, 'long'], [495, 280, 556, 410, 'sakin']]}
+NAMEBOX = {77: [[1138, 110, 1275, 390, 'marbuta'], [1275, 0, 1390, 330, 'short'], [1390, 0, 1560, 290, 'long'], [1302, 400, 1545, 505, 'short'], [1127, 458, 1270, 590, 'short'], [910, 331, 1037, 458, 'sakin'], [928, 300, 982, 480, 'qamari'], [1021, 0, 1275, 93, 'short'], [1413, 320, 1508, 415, 'long'], [1215, 88, 1280, 125, 'short'], [1150, 380, 1260, 455, 'marbuta'], [1035, 115, 1072, 245, 'sakin']], 67: [[470, 560, 590, 720, 'sakin'], [780, 250, 852, 410, 'sakin'], [680, 235, 790, 345, 'sakin'], [735, 585, 850, 725, 'qamari'], [488, 445, 552, 530, 'sakin'], [1350, 380, 1470, 505, 'long'], [495, 280, 556, 410, 'sakin']]}
 def qpc_name(out, sid, cx, cy, h, maxw):
     """the sura name in the printed mushaf's own calligraphy (QPC «Surahs» font), coloured letter by letter"""
     global _SNF
