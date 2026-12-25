@@ -60,7 +60,7 @@ def book_rules(word, ch, out, segi, base, W):
     if word.startswith('\u0646\u0653') and len(bare) == 1: return ['long' if k != 'waqf' else k for k in out]   # نٓ
     if bare.endswith('بأييكم'):
         i = word.index('\u064a'); out[i] = 'silent'; return out
-    if word.startswith('قَوَارِيرَا\u06e0'): out[word.index('\u06e0') - 1] = 'long'; out[word.index('\u06e0')] = 'long'; return out
+    if word.startswith('قَوَارِيرَا\u06e0'): out[word.index('\u06e0') - 1] = 'silent'; out[word.index('\u06e0')] = 'silent'; return out
     mY = re.search('\u0640(?=[\u0650\u06e7]{2})', word)
     if mY:
         i = mY.start()
