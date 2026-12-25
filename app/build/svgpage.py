@@ -31,6 +31,16 @@ def char_kinds(word):
         out.append(kind); segi.append(seg_of_unit.get(id(cur), -1) if cur is not None else -1); base.append(ui)
     return book_rules(word, chars, out, segi, base, W)
 
+
+# hamza on a kashida carrying iqlab tanween (هَنِيٓـَٔۢا): the hamza, its vowel, the small meem and the alif are tanween
+_char_kinds_base = char_kinds
+def char_kinds(word):
+    out = _char_kinds_base(word)
+    i = word.find('\u0640')
+    if i >= 0 and '\u0654' in word[i:] and '\u06e2' in word[i:]:
+        for k in range(i, len(word)): out[k] = 'tanween'
+    return out
+
 def tag_al(word, ks):
     """ٱل + a sun letter or a doubled lam is one syllable (ٱلنَّ، ٱلَّ): its characters carry the class g-al,
     so the shadda lens and the sun-lam lens both show the whole syllable in its own colours"""
