@@ -264,7 +264,11 @@ def shape(text, kinds=None):
         if g[4] and g[5] == 0:
             base = next((h for h in glyphs if h[6] == g[6] and h[5] > 0), None)
             bp = BoundsPen(GS); GS[g[0]].draw(bp)
-            if base and bp.bounds:
+            cm_ = TT.getBestCmap()
+            own = [j for j in range(g[6], nxt.get(g[6], g[6] + 1)) if cm_.get(ord(text[j])) == g[0].split('.')[0]]
+            if len(own) == 1 and kinds:
+                g[3] = kinds[own[0]]                          # the mark's own character says which letter it belongs to
+            elif base and bp.bounds:
                 cx = g[1] + (bp.bounds[0] + bp.bounds[2]) / 2
                 f = 1 - (cx - base[1]) / base[5]
                 g[3] = next((kk for a, b, kk in g[4] if a <= f <= b), g[4][0][2] if f < 0 else g[4][-1][2])
@@ -315,7 +319,7 @@ def shape(text, kinds=None):
                         import os
                         if os.environ.get("LAMDBG"): print("LAMDBG", g[0], nxt_name, right, sb, hgt)
                         if right and right[2] - right[0] > 80:
-                            t = (bp.bounds[3] if cand and bp.bounds else hgt * 0.4) + 30
+                            t = min((bp.bounds[3] if cand and bp.bounds else hgt * 0.4), right[3]) + 30   # the lam runs down to the top of the next letter as drawn in the ligature
                         else:
                             ax = 'band'; L, R = round(sb[0] - 6), round(sb[2] + 6)
                 pre = g[0] + ('@c' + str(main) if len(cs) > 1 else '')
