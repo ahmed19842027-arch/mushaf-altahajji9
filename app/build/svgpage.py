@@ -54,6 +54,9 @@ def char_kinds(word):
         n = j + 1
         while n < len(word) and not isbase(word[n]): n += 1
         if n >= len(word) or out[n] != 'sakin': continue
+        m = n + 1
+        while m < len(word) and not isbase(word[m]): m += 1
+        if any(x in VOW + '\u0651\u064b\u064c\u064d\u08f0\u08f1\u08f2' for x in word[n+1:m]): continue  # the next letter must itself be vowelless (sakin)
         for v in range(b + 1, n):
             if word[v] in VOW and out[v] == 'shadda': out[v] = 'sakin'
     return out
