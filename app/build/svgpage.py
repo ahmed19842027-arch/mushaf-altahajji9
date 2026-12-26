@@ -515,3 +515,11 @@ def char_kinds(word):
     for j, c in enumerate(word):
         if c in TANS and out[j] == 'marbuta': out[j] = 'tanween'
     return out
+
+# the own vowel of ta marbuta (ٱلۡعَاجِلَةَ، ٱلۡأٓخِرَةَ، سُورَةُ): body purple, vowel blue (rule K, author 26 Dec 2026)
+_char_kinds_b4 = char_kinds
+def char_kinds(word):
+    out = _char_kinds_b4(word)
+    for j, c in enumerate(word):
+        if c in VOW and out[j] == 'marbuta': out[j] = 'short'
+    return out

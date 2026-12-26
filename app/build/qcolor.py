@@ -389,16 +389,21 @@ def _marbuta_tanween(text, qpath, out):
     import seg as _SG
     TN = '\u064b\u064c\u064d\u08f0\u08f1\u08f2\u0657\u065e\u0656'
     i = text.find('\u0629')
-    if i < 0 or not any(c in TN for c in text[i+1:i+4]) or 'marbuta' not in out: return out
+    if i < 0 or 'marbuta' not in out: return out
+    mk = text[i+1:i+4]
+    if any(c in TN for c in mk): to = 'tanween'
+    elif any(c in '\u064e\u064f\u0650' for c in mk): to = 'short'     # the ta's own vowel is blue (rule K)
+    else: return out
     isl = [c for _, c, _ in _SG.components({'x': qpath})]
     body = max(isl, key=_SG._area)
     for c in isl:
         if c is body: continue
         x0, y0, x1, y1 = bounds(c); w, h = x1 - x0, y1 - y0
         if w <= 0 or h <= 0: continue
+        if 'marbuta' not in out: break
         pm = _SG._area(po.op(c, out['marbuta'], po.PathOp.INTERSECTION))
         if pm < 0.6 * _SG._area(c): continue
-        if _SG._area(c) / (w * h) < 0.42: _SG._put(out, 'tanween', c)  # thin strokes or hollow waws, not the two solid dots
+        if _SG._area(c) / (w * h) < 0.42: _SG._put(out, to, c)  # thin strokes or hollow waws, not the two solid dots
     return out
 
 def color_final(loc, text, qpath, **kw):
