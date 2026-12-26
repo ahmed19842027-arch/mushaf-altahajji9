@@ -507,3 +507,11 @@ def build(tokens, width, size, lh):
         line.append(it); lw += w
     flush(False)
     return '\n'.join(out), y + lh * 0.45
+
+# tanween on ta marbuta (جَنَّةٗ، فِضَّةٖ، نَضۡرَةٗ): the ta stays purple, the tanween takes the tanween colour (author, 26 Dec 2026)
+_char_kinds_b3 = char_kinds
+def char_kinds(word):
+    out = _char_kinds_b3(word)
+    for j, c in enumerate(word):
+        if c in TANS and out[j] == 'marbuta': out[j] = 'tanween'
+    return out
