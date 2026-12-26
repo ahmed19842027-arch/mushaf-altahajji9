@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">مصحف التهجي</string>
+    <string name="title_activity_main">مصحف التهجي</string>
+    <string name="package_name">com.altahajji.mushaf</string>
+    <string name="custom_url_scheme">com.altahajji.mushaf</string>
+</resources>

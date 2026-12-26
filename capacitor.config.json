@@ -1,0 +1,7 @@
+{
+  "appId": "com.altahajji.mushaf",
+  "appName": "مصحف التهجي",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": { "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#ffffff" } }
+}

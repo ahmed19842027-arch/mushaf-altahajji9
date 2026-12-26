@@ -1,0 +1,36 @@
+name: بناء تطبيق أندرويد
+on:
+  push:
+    branches: [mobile-app]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npx cap sync android
+      - name: نسخة تجريبية APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: نسخة المتجر AAB (موقّعة لو مفتاح التوقيع موجود)
+        working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/up.jks; export KEYSTORE_FILE=$RUNNER_TEMP/up.jks; fi
+          ./gradlew bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mushaf-altahajji-android
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
