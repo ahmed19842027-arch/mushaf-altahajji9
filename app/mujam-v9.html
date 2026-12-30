@@ -68,6 +68,7 @@ body.mono svg use{fill:#231f20!important}
 body.embedded header{display:none}
 .w .go{display:block;margin-top:4px;font-size:12px;font-weight:800;color:#21409a;text-decoration:underline}
 .more{margin-top:10px;width:100%}
+.dq{margin:10px 0 4px}.dq input{width:100%;min-height:48px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);font:inherit;font-size:17px;background:#fff}.dq input:focus{outline:none;border-color:#21409a}.dqr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dqr:empty{display:none}.dqr .chip{font-size:16px}.dqr .fw svg{height:38px;width:auto;display:block}.dqr p{margin:0;color:var(--mut);font-size:14px;width:100%}.qhide{display:none!important}
 .bar{display:grid;gap:10px}
 .pick{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:#f7f8fc;text-align:right}
 .pick .pl{font-size:13px;color:var(--mut);white-space:nowrap}.pick b{flex:1;font-size:17px;color:var(--navy)}.pick i{font-style:normal;color:var(--mut)}
@@ -115,9 +116,10 @@ section.bar[hidden]{display:none!important}
 <div class="row"><button class="chip" id="allS" aria-pressed="true">القرآن كاملًا</button></div><p class="grp">الأجزاء</p><div class="chips" id="juzs"></div><p class="grp">السور</p>
 <div class="chips" id="suras" style="margin-top:8px"></div><div class="row" style="margin-top:12px"><button class="btn" data-close>تم</button></div></dialog>
 <section class="card" id="dict"><p class="sum" id="sum"></p><p class="note" id="desc" style="margin-top:4px"></p>
+<div class="dq"><input id="dQ" type="search" enterkeyhint="search" placeholder="ابحث عن كلمة… (اكتبها بدون تشكيل)" aria-label="ابحث عن كلمة في المعجم"><div id="dQr" class="dqr"></div></div>
 <div class="dtb" id="dtb"><div class="dseg" role="radiogroup" aria-label="طريقة القراءة"><button data-m="listen" aria-pressed="true">🔊 استمع</button><button data-m="read" aria-pressed="false">📖 اقرأ أنت</button></div>
 <div class="drow"><button class="btn" id="dPlay">▶ اقرأ لي القائمة</button><button class="btn alt" id="dStop" hidden>■ إيقاف</button></div>
-<div class="drow dopt"><label><input type="checkbox" id="dRep"> كرّر كل كلمة مرتين</label><label><input type="checkbox" id="dOnly" checked> الكلمات الناطقة فقط</label></div>
+<div class="drow dopt"><label><input type="checkbox" id="dRep"> كرّر كل كلمة مرتين</label><label><input type="checkbox" id="dOnly"> الكلمات الناطقة فقط</label></div>
 <p class="dst" id="dStat" aria-live="polite"></p></div>
 <div id="list"></div></section>
 <section class="card hidden" id="train"><div class="flash">
@@ -190,7 +192,7 @@ function cardHTML(e){return`<button class="w${hasAud(e.w)?"":" na"}" aria-expand
 function drawDict(){const it=items();uid=0;$("desc").textContent="ما يدخل فيه: "+(D.DS[cat]||"");
  $("sum").textContent=`${NMH(cat)} · ${ar(it.length)} ${U()}`+((suras.size||juzs.size)?" في "+$("surName").textContent:" في القرآن كاملًا")+".";
  $("list").innerHTML=LL().map(([n,l])=>{const ws=it.filter(e=>lenOf(e)===n);if(!ws.length)return"";
-  return`<div class="len"><h3>${cat==="مقطع ساكن"?l.replace(/قصير/g,'<span style="color:#21409a">قصير</span>').replace(/ساكن/g,'<span style="color:#ed1c24">ساكن</span>'):l} <span>${ar(ws.length)} ${U()}</span></h3><div class="words">${ws.map(e=>`<button class="w${hasAud(e.w)?"":" na"}" aria-expanded="false" data-loc="${e.loc}" data-w="${e.w}">${svg(e.w)}<small>${ar(e.c)} ${e.c>2&&e.c<11?"مرات":"مرة"}</small></button>`).join("")}</div></div>`}).join("")||`<p class="sum">لا توجد كلمات من هذا النوع في السور المختارة.</p>`;try{markEmpty();const n=document.querySelectorAll("#list .w:not(.na)").length;$("dPlay").disabled=!n;if($("dStop").hidden)dStat(n?`الكلمات الناطقة هنا: ${ar(n)}. اضغط أي كلمة لتسمعها.`:"لا توجد كلمات ناطقة في هذا الاختيار بعد. اختر جزء عمّ أو سورة منه.")}catch(e){}}
+  return`<div class="len"><h3>${cat==="مقطع ساكن"?l.replace(/قصير/g,'<span style="color:#21409a">قصير</span>').replace(/ساكن/g,'<span style="color:#ed1c24">ساكن</span>'):l} <span>${ar(ws.length)} ${U()}</span></h3><div class="words">${ws.map(e=>`<button class="w${hasAud(e.w)?"":" na"}" aria-expanded="false" data-loc="${e.loc}" data-w="${e.w}">${svg(e.w)}<small>${ar(e.c)} ${e.c>2&&e.c<11?"مرات":"مرة"}</small></button>`).join("")}</div></div>`}).join("")||`<p class="sum">لا توجد كلمات من هذا النوع في السور المختارة.</p>`;try{markEmpty();if($("dQ")&&$("dQ").value)dqFilter();const n=document.querySelectorAll("#list .w:not(.na)").length;$("dPlay").disabled=!n;if($("dStop").hidden)dStat(n?`الكلمات الناطقة هنا: ${ar(n)}. اضغط أي كلمة لتسمعها.`:"لا توجد كلمات ناطقة في هذا الاختيار بعد. اختر جزء عمّ أو سورة منه.")}catch(e){}}
 $("list").addEventListener("click",e=>{const m=e.target.closest(".more");if(!m)return;const n=cat==="مقطع ساكن"?m.dataset.n:+m.dataset.n,ws=items().filter(x=>lenOf(x)===n);m.previousElementSibling.insertAdjacentHTML("beforeend",ws.slice(LIM).map(cardHTML).join(""));m.remove();try{markEmpty()}catch(e){}});
 /* المعجم التفاعلي: الكلمة تُسمع كاملة ثم مقطّعة، وقائمة تُقرأ كلمة كلمة، ووضع «اقرأ أنت» */
 let WH=null,DM="listen",HB={};const SNM={78:"النبأ",79:"النازعات",80:"عبس",81:"التكوير",108:"الكوثر",109:"الكافرون",110:"النصر",111:"المسد",112:"الإخلاص",113:"الفلق",114:"الناس"};
@@ -222,7 +224,7 @@ async function panAct(x){const p=x.closest(".wpan"),w=p.dataset.w,a=x.dataset.ac
  else if(a==="ayah"){const h=whOf(w);if(h){dStat(`سورة ${SNM[h[0]]} — الآية ${ar(h[1])}`);await new Promise(r=>{au.onended=au.onerror=()=>r();au.src=hfile(h[0],h[1]);au.play().catch(()=>r())})}}
  if(id===run)dStat("")}
 document.querySelectorAll("#dtb [data-m]").forEach(b=>b.onclick=()=>{DM=b.dataset.m;stopRun();document.querySelectorAll("#dtb [data-m]").forEach(x=>x.setAttribute("aria-pressed",x===b));dStat(DM==="read"?"تضيء الكلمة فتقرؤها أنت، ثم تسمع القراءة الصحيحة.":"اضغط أي كلمة لتسمعها، أو «اقرأ لي القائمة».")});
-$("dOnly").onchange=()=>{document.body.classList.toggle("donly",$("dOnly").checked);markEmpty()};document.body.classList.add("donly");
+$("dOnly").onchange=()=>{document.body.classList.toggle("donly",$("dOnly").checked);markEmpty()};
 function markEmpty(){document.querySelectorAll("#list .len").forEach(l=>l.classList.toggle("empty",!l.querySelector(".w:not(.na)")))}
 $("dPlay").onclick=async()=>{stopRun();const id=run,cards=[...document.querySelectorAll("#list .w")].filter(b=>!b.classList.contains("na")&&b.offsetParent);
  if(!cards.length){dStat("لا توجد كلمات ناطقة في هذا الاختيار بعد.");return}$("dPlay").hidden=true;$("dStop").hidden=false;
@@ -301,6 +303,23 @@ window.findWord=async function(w){tab("dict");if(!WIN){const r=await fetch("d/wo
  if(card){card.style.borderColor="#c9a227";card.style.background="#fffbea";card.scrollIntoView({block:"center"})}
  if(hits.length>1)$("sum").textContent+=" · الكلمة موجودة أيضًا في: "+hits.slice(1).join("، ")};
 window.openTab=m=>tab(m);
+/* البحث عن كلمة في المعجم */
+
+const bare=t=>(t||"").replace(/\u0670/g,"ا").replace(/[\u064b-\u065f\u06d6-\u06ed\u0640\u0610-\u061a]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/\s+/g," ").trim();
+function dqFilter(){const q=bare($("dQ").value);let n=0;
+ document.querySelectorAll("#list .w").forEach(b=>{const ok=!q||bare(b.dataset.w).includes(q);b.classList.toggle("qhide",!ok);if(ok&&!b.classList.contains("na"))n++});
+ document.querySelectorAll("#list .len").forEach(l=>l.classList.toggle("qhide",!!q&&!l.querySelector(".w:not(.qhide)")));
+ return document.querySelectorAll("#list .w:not(.qhide)").length}
+let dqT=0;$("dQ").addEventListener("input",()=>{clearTimeout(dqT);dqT=setTimeout(()=>{$("dQr").innerHTML="";const q=bare($("dQ").value);const k=dqFilter();if(q&&!k)$("dQr").innerHTML='<p>لا توجد في هذا الجدول. اضغط «بحث» في لوحة المفاتيح للبحث في كل المعجم.</p>'},200)});
+$("dQ").addEventListener("keydown",async e=>{if(e.key!=="Enter")return;e.preventDefault();clearTimeout(dqT);const q=bare($("dQ").value);if(!q)return;
+ if(!window.WO){const r=await fetch("d/words.json");window.WO=await r.json()}
+ const C={};for(const[k,v]of Object.entries(window.WO))if(bare(k).includes(q))for(const c of v)C[c]=(C[c]||0)+1;
+ const cs=Object.entries(C).sort((a,b)=>b[1]-a[1]);if(!cs.length){$("dQr").innerHTML="<p>الكلمة غير موجودة في جداول المعجم.</p>";return}
+ await dqGo(cs[0][0]);
+ $("dQr").innerHTML=cs.length>1?`<p>موجودة أيضًا في:</p>`+cs.slice(1).map(([c,n])=>`<button class="chip" data-fc="${c}">${NMH(c)} · ${ar(n)}</button>`).join(""):""});
+async function dqGo(c){cat=c;suras.clear();juzs.clear();drawSuras();drawCats();await refresh();const nq=dqFilter();$("sum").textContent+=` · نتائج «${$("dQ").value.trim()}»: ${ar(nq)}`;const f=document.querySelector("#list .w:not(.qhide)");if(f)f.scrollIntoView({block:"center"})}
+$("dQr").addEventListener("click",async e=>{const b=e.target.closest("[data-fc]");if(!b)return;await dqGo(b.dataset.fc)});
+
 /* من واجهة التطبيق: تدريب على كلمات سورة بترتيبها في المصحف، أو على ظاهرة واحدة */
 var CURW=null;const errAdd=w=>{if(!w)return;try{const o=JSON.parse(localStorage.getItem("tahajji-err")||"{}"),x=o[w]||{n:0};x.n++;x.lvl=0;x.due=Date.now();o[w]=x;localStorage.setItem("tahajji-err",JSON.stringify(o))}catch(e){}};
 /* الوعي الصوتي: تدريبات سماعية على مقاطع الكلمة (عدّ، دمج، الأول والأخير، حذف، استبدال، إضافة) + اختبار الإتقان */
