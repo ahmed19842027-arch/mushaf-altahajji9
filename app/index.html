@@ -2430,5 +2430,5 @@ go("home");
  body>.scr{right:216px!important}
 }
 </style>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(r=>{if(r.active)r.active.postMessage("warm")}).catch(()=>{})})</script></body>
 </html>
