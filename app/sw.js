@@ -1,5 +1,5 @@
 /* مصحف التهجي: يعمل بلا إنترنت. أول تشغيل متصل يحفظ التطبيق كله (عدا التلاوات، تُحفظ عند سماعها) */
-const C="tahajji-v52",A="tahajji-assets",H="tahajji-hash";
+const C="tahajji-v53",A="tahajji-assets",H="tahajji-hash";
 const CORE=["./","./index.html","./about.html","./mujam-v9.html","./manifest.webmanifest","./img/title.png","./img/icon-192.png","./tj.json","./recl.json"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>![C,A,H].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()).then(()=>{warm()}))});
