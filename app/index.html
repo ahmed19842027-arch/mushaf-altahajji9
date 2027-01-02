@@ -2457,13 +2457,13 @@ go("home");
 @media (min-width:1280px) and (min-height:600px){
  #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg,.pgF img,.pgF svg{height:max(calc(100vh / var(--z,1) - 236px),calc((100vw / var(--z,1) - 400px) / 2 / .74))}
 }
-/* صفحتان: نص أكبر — كل صفحة تأخذ نصف المساحة بالضبط، مع قص ٦٪ من الهامش الخارجي للإطار يمينًا ويسارًا (كما على الجوال) */
+/* صفحتان: نص أكبر — كل صفحة تأخذ نصف المساحة بالضبط، مع قص هامش الإطار الخارجي يمينًا ويسارًا (٦٪ لصفحات الكتاب، ٣٪ لصفحات تبارك ذات الإطار الأرفع) */
 @media (min-width:1280px) and (min-height:600px){
- #sura:not(.learn) .spr:has(#pgF:not([hidden])){container-type:inline-size;--sh:calc((50cqw - 26px) / .5553)}
+ #sura:not(.learn) .spr:has(#pgF:not([hidden])){container-type:inline-size;--pw:calc(50cqw - 26px)}
  #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big),#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF{overflow:hidden;flex:0 0 auto}
- #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg:is(.imgp,.frp),#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF svg:is(.imgp,.frp){height:var(--sh)!important;width:auto!important;max-width:none!important;margin-inline:calc(var(--sh) * .631 * -.06)!important}
+ #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg.imgp,#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF svg.imgp,#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF>img{height:calc(var(--pw) / .5553)!important;width:auto!important;max-width:none!important;margin-inline:calc(var(--pw) / .5553 * .631 * -.06)!important}
+ #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg.frp,#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF svg.frp{height:calc(var(--pw) / .5931)!important;width:auto!important;max-width:none!important;margin-inline:calc(var(--pw) / .5931 * .631 * -.03)!important}
 }
-.pgmid .sprSeg.dskB{height:36px;padding:3px;gap:2px;border:1px solid var(--line);border-radius:999px;background:#fff;align-items:center}.sprSeg button{height:28px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--ink,#1d2a22);font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.sprSeg button[aria-pressed="true"]{background:var(--g,#044f28);color:#fff;font-weight:700}
 /* سطح المكتب: إخفاء القائمة الجانبية في المصحف، وعرض صفحة واحدة بعرض الشاشة */
 .dskB{display:none}.pgmid{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}.pgmid .dskB{height:36px;padding:0 12px;font-size:14px}
 @media (min-width:1024px){
