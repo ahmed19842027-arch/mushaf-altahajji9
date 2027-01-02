@@ -2457,12 +2457,11 @@ go("home");
 @media (min-width:1280px) and (min-height:600px){
  #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg,.pgF img,.pgF svg{height:max(calc(100vh / var(--z,1) - 236px),calc((100vw / var(--z,1) - 400px) / 2 / .74))}
 }
-/* صفحتان: نص أكبر — كل صفحة تأخذ نصف المساحة بالضبط، مع قص هامش الإطار الخارجي يمينًا ويسارًا (٦٪ لصفحات الكتاب، ٣٪ لصفحات تبارك ذات الإطار الأرفع) */
+/* صفحتان: نص أكبر — الصفحتان بمقاس واحد تمامًا، كل صفحة نصف المساحة، مع قص ٣٪ من هامش الإطار الخارجي يمينًا ويسارًا */
 @media (min-width:1280px) and (min-height:600px){
- #sura:not(.learn) .spr:has(#pgF:not([hidden])){container-type:inline-size;--pw:calc(50cqw - 26px)}
+ #sura:not(.learn) .spr:has(#pgF:not([hidden])){container-type:inline-size;--sh:calc((50cqw - 26px) / .5931)}
  #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big),#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF{overflow:hidden;flex:0 0 auto}
- #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg.imgp,#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF svg.imgp,#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF>img{height:calc(var(--pw) / .5553)!important;width:auto!important;max-width:none!important;margin-inline:calc(var(--pw) / .5553 * .631 * -.06)!important}
- #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg.frp,#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF svg.frp{height:calc(var(--pw) / .5931)!important;width:auto!important;max-width:none!important;margin-inline:calc(var(--pw) / .5931 * .631 * -.03)!important}
+ #sura:not(.learn) .spr:has(#pgF:not([hidden])) #pg:not(.big) svg:is(.imgp,.frp),#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF svg:is(.imgp,.frp),#sura:not(.learn) .spr:has(#pgF:not([hidden])) .pgF>img{height:var(--sh)!important;width:auto!important;max-width:none!important;margin-inline:calc(var(--sh) * .631 * -.03)!important}
 }
 /* سطح المكتب: إخفاء القائمة الجانبية في المصحف، وعرض صفحة واحدة بعرض الشاشة */
 .dskB{display:none}.pgmid{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}.pgmid .dskB{height:36px;padding:0 12px;font-size:14px}
