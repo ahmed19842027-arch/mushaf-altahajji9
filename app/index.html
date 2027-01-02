@@ -882,7 +882,7 @@ button.hcd:not(:disabled):active{background:var(--c);color:#fff}
 
 <script>
 /* صفحات السور القصيرة من جزء عمّ مجمّعة في ملفات صغيرة (حدّ عدد الملفات)، ويبقى طلب «s/N.svg» كما هو في بقية الكود */
-(()=>{const of=window.fetch.bind(window),BB={},GM={"78": 0, "79": 0, "80": 1, "81": 1, "82": 2, "83": 2, "84": 3, "85": 3, "86": 3, "87": 4, "88": 4, "89": 5, "90": 5, "91": 6, "92": 6, "93": 6, "94": 7, "95": 7, "96": 8, "97": 8, "98": 9, "99": 9, "100": 9, "101": 11, "102": 11, "103": 11, "104": 11, "105": 11, "106": 11, "18": 10, "107": 11, "108": 11, "109": 11, "110": 11, "111": 11, "112": 11, "113": 11, "114": 11};window.fetch=(u,o)=>{const m=typeof u==="string"&&/^s\/(\d+)\.svg$/.exec(u),g=m?GM[m[1]]:undefined;if(g!==undefined){const B=BB[g]=BB[g]||of("s/j"+g+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete BB[g];throw e});return B.then(d=>d[m[1]]!=null?new Response(d[m[1]],{headers:{"Content-Type":"image/svg+xml"}}):of(u)).catch(()=>of(u))}return of(u,o)}})();
+(()=>{const of=window.fetch.bind(window),BB={},GM={"78": 0, "79": 0, "80": 1, "81": 1, "82": 2, "83": 2, "84": 3, "85": 3, "86": 3, "87": 4, "88": 4, "89": 5, "90": 5, "91": 6, "92": 6, "93": 6, "94": 7, "95": 7, "96": 8, "97": 8, "98": 9, "99": 9, "100": 9, "101": 11, "102": 11, "103": 11, "104": 11, "105": 11, "106": 11, "18": 10, "107": 11, "108": 11, "109": 11, "110": 11, "111": 11, "112": 11, "113": 11, "114": 11};window.MGM={"78": 0, "79": 0, "80": 0, "81": 0, "82": 1, "83": 1, "84": 1, "85": 1, "86": 1, "87": 2, "88": 2, "89": 2, "90": 2, "91": 3, "92": 3, "93": 3, "94": 3, "95": 3, "96": 4, "97": 4, "98": 4, "99": 4, "100": 4, "101": 5, "102": 5, "103": 5, "104": 5, "105": 5, "106": 5, "107": 5, "108": 5, "109": 5, "110": 6, "111": 6, "112": 6, "113": 6, "114": 6};window.fetch=(u,o)=>{const mm=typeof u==="string"&&/^s\/(\d+)m\.svg$/.exec(u);if(mm&&MGM[mm[1]]!==undefined){const gk="m"+MGM[mm[1]],B=BB[gk]=BB[gk]||of("s/jm"+MGM[mm[1]]+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete BB[gk];throw e});return B.then(d=>new Response(d[mm[1]],{headers:{"Content-Type":"image/svg+xml"}}))}const m=typeof u==="string"&&/^s\/(\d+)\.svg$/.exec(u),g=m?GM[m[1]]:undefined;if(g!==undefined){const B=BB[g]=BB[g]||of("s/j"+g+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete BB[g];throw e});return B.then(d=>d[m[1]]!=null?new Response(d[m[1]],{headers:{"Content-Type":"image/svg+xml"}}):of(u)).catch(()=>of(u))}return of(u,o)}})();
 
 /* الصوت: يُقرأ الملف بـ fetch ويُشغَّل من رابط blob، لأن إطار العرض لا يسمح بتشغيل الصوت من رابط الملف مباشرة */
 class SA{constructor(){this.a=new Audio();SA.all.push(this.a)}
@@ -1018,7 +1018,7 @@ $("slist").onclick=e=>{const b=e.target.closest(".srow");if(!b)return;const s=+b
 let cur=0,svgs={},curW=null;
 async function openSura(sid,mode,startPage){try{cntOff(false);$("cntB").hidden=!CNTS.has(sid);$("sura").classList.toggle("nocol",sid===18)}catch(e){}cur=sid;ST.last=sid;ST.seen[sid]=1;ST.now={t:"sura",s:sid};ST.read={t:"sura",s:sid};save();const[nm,n]=DATA.SN[sid-1];$("sT").innerHTML=SNI(sid,"h");$("sS").textContent=AYC(n)+(sid>=78?" · جزء عمّ":sid===67?" · جزء تبارك":sid===18?" · بدون تلوين":"");sndSura(sid);
  show("sura");$("pg").innerHTML='<p class="mut" style="text-align:center">جارٍ تحميل السورة…</p>';
- VBIG=false;VBIGu=false;try{if(!RESTORING)LRN=null;segExit();if(SGS.has(sid))delete svgsF[sid];$("sura").classList.remove("learn");setPure(SGS.has(sid))}catch(e){}$("pgbar").style.display="";$("pg").classList.remove("big");try{if(!svgs[sid]){const r=await fetch("s/"+sid+".svg");if(!r.ok)throw 0;svgs[sid]=await r.text()}if(cur!==sid)return;$("pg").innerHTML=svgs[sid];$("pg").querySelectorAll(".wd").forEach(g=>{if(!g.dataset.k.startsWith(sid+":"))g.classList.add("os")});
+ VBIG=false;VBIGu=false;try{if(!RESTORING)LRN=null;segExit();if(SGS.has(sid))delete svgsF[sid];$("sura").classList.remove("learn");setPure(SGS.has(sid))}catch(e){}$("pgbar").style.display="";$("pg").classList.remove("big");try{const sk=MQK(sid);if(!svgs[sk]){const r=await fetch("s/"+sk+".svg");if(!r.ok)throw 0;svgs[sk]=await r.text()}if(cur!==sid)return;$("pg").innerHTML=svgs[sk];$("pg").querySelectorAll(".wd").forEach(g=>{if(!g.dataset.k.startsWith(sid+":"))g.classList.add("os")});
   pgInit(sid,startPage);if(VBIGu)setView(true)}catch(e){$("pg").innerHTML=`<div class="offm"><b>${navigator.onLine===false?"لا يوجد اتصال بالإنترنت":"تعذّر تحميل السورة"}</b><span>السور التي فتحتها من قبل تعمل، وهذه تحتاج اتصالًا أول مرة.</span><button class="btn" id="pgRetry">أعد المحاولة</button></div>`;$("pgRetry").onclick=()=>openSura(sid)}
  const RL=[...READY].sort((a,b)=>a-b),ix=RL.indexOf(sid),pv=RL[ix-1],nx=RL[ix+1];
  $("prevS").disabled=!pv;$("nextS").disabled=!nx;$("prevSt").textContent=pv?DATA.SN[pv-1][0]:"السابقة";$("nextSt").textContent=nx?DATA.SN[nx-1][0]:"التالية";$("prevS").onclick=()=>{if(pv){stopAll();openSura(pv,"mushaf");$("sura").scrollTop=0}};$("nextS").onclick=()=>{if(nx){stopAll();openSura(nx,"mushaf");$("sura").scrollTop=0}};
@@ -1032,12 +1032,15 @@ function setMode(m){$("pg").querySelectorAll(".wd.on").forEach(x=>x.classList.re
  if(m==="tahajji"){const ws=words(),t="سورة "+DATA.SN[cur-1][0];show("mujam");whenReady(frame("mujam"),w=>w.trainWords(ws,t));document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m==="mushaf"));}
  if(m==="listen"&&hasA)playSura()}
 document.querySelector(".modes").onclick=e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m)};
+let MQ=false;const MQK=sid=>MQ&&MGM[sid]!==undefined?sid+"m":sid;const WS=w=>MQ&&w.m?w.m:w.s;
 const MONO={};function monoURL(src){if(!MONO[src])MONO[src]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
  for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),s=mx-mn,gr=(r+g+b)/3;let v=gr;if(s>=22){const a=Math.min(1,s/110);v=Math.min(255*(1-a),gr)}p[i]=p[i+1]=p[i+2]=v}
  x.putImageData(d,0,0);c.toBlob(bl=>bl?res(URL.createObjectURL(bl)):rej(0),"image/webp",.85)}catch(e){rej(e)}};im.onerror=rej;im.src=src});return MONO[src]}
-const imgMono=()=>{const on=$("pg").classList.contains("mono");$("pg").querySelectorAll("image").forEach(im=>{const o=im.dataset.src||im.getAttribute("href")||"";if(!im.dataset.src)im.dataset.src=o;if(!on){if(im.getAttribute("href")!==o)im.setAttribute("href",o);return}monoURL(o).then(u=>{if($("pg").classList.contains("mono")&&im.isConnected)im.setAttribute("href",u)}).catch(()=>{})})};
+const imgMono=()=>{const on=$("pg").classList.contains("mono")&&!$("pg").querySelector("svg.mono,svg.mq");$("pg").querySelectorAll("image").forEach(im=>{const o=im.dataset.src||im.getAttribute("href")||"";if(!im.dataset.src)im.dataset.src=o;if(!on){if(im.getAttribute("href")!==o)im.setAttribute("href",o);return}monoURL(o).then(u=>{if($("pg").classList.contains("mono")&&im.isConnected)im.setAttribute("href",u)}).catch(()=>{})})};
 new MutationObserver(imgMono).observe(document.getElementById("pg"),{childList:true});
-const setMono=on=>{$("pg").classList.toggle("mono",on);setTimeout(imgMono,0);$("monoB").setAttribute("aria-pressed",on);$("colY").setAttribute("aria-pressed",!on)};$("monoB").onclick=()=>setMono(true);$("colY").onclick=()=>setMono(false);
+const setMono=on=>{const was=MQ;MQ=!!on;
+ if(was!==MQ&&MGM[cur]!==undefined&&!$("sura").hidden){if(SGV){delete svgsF[cur];segShow(SGV.sid,SGV.f,SGV.t,"")}else if(!$("sura").classList.contains("learn")&&!VBIG){let p0=null;try{p0=PG.bx[PG.i].p}catch(e){}const md=(document.querySelector(".modes button[aria-selected=true]")||{}).dataset;openSura(cur,md&&md.m||"mushaf",p0)}}
+ $("pg").classList.toggle("mono",on);setTimeout(imgMono,0);$("monoB").setAttribute("aria-pressed",on);$("colY").setAttribute("aria-pressed",!on)};$("monoB").onclick=()=>setMono(true);$("colY").onclick=()=>setMono(false);
 $("pg").onclick=e=>{const g=e.target.closest(".wd");if(!g)return;$("pg").querySelectorAll(".wd.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");curW=g.dataset.w;$("pop").hidden=false;
  const bb=g.getBBox(),svg=$("pg").querySelector("svg"),cl=g.cloneNode(true);cl.classList.remove("on");
  $("popW").innerHTML=`<svg viewBox="0 0 10 10" role="img" aria-label="${curW}"></svg>`;
@@ -2156,7 +2159,7 @@ $("mtRec").onclick=()=>{const r=readPos();openLad(LADY.has(r.s)?r.s:112,LADY.has
 /* العرض الكبير للعدسة: صفحة المصحف صورة، والعدسة تحتاج نصًّا، فتُعرض السورة بخط كبير وقت العدسة */
 const BIGS=LADY,svgsF={};let VBIG=false,VBIGu=false;
 function setView(big){if(!BIGS.has(cur)||VBIG===big)return;if(!svgsF[cur]){if(!big)return;const sid=cur;bigBuild(sid).then(x=>{svgsF[sid]=x;if(cur===sid&&VBIG!==big)setView(big)}).catch(()=>{});return}VBIG=big;const keep=PG?PG.bx[PG.i].p:null;
- $("pg").innerHTML=big?svgsF[cur]:svgs[cur];$("pg").classList.toggle("big",big);$("pgbar").style.display=big?"none":"";$("bigB").setAttribute("aria-pressed",big);$("bigBt").textContent=big?"صفحة المصحف":"تكبير";
+ $("pg").innerHTML=big?svgsF[cur]:(svgs[MQK(cur)]||svgs[cur]);$("pg").classList.toggle("big",big);$("pgbar").style.display=big?"none":"";$("bigB").setAttribute("aria-pressed",big);$("bigBt").textContent=big?"صفحة المصحف":"تكبير";
  $("pg").querySelectorAll(".wd").forEach(g=>{if(!g.dataset.k.startsWith(cur+":"))g.classList.add("os")});
  if(big){PG=null}else{pgInit(cur,keep)}}
 
@@ -2198,7 +2201,7 @@ async function segBuild(sid,af,at){const x=await loadLad(sid);
  return r.svg}
 function segLay(x,sid,af,at,W,LH){const H=66,G=16,off=x.B?1:0,lines=[[]];let xr=W;
  const add=(ww,html)=>{if(xr-ww<0&&lines[lines.length-1].length){lines.push([]);xr=W}xr-=ww;lines[lines.length-1].push([xr,ww,html]);xr-=G};
- for(let a=af-1;a+off<x.A.length&&a<at;a++){x.A[a+off].forEach((w,i)=>{const m=/viewBox="([-\d. ]+)"/.exec(w.s);if(!m)return;const[p,q,c,d]=m[1].split(" ").map(Number),ww=H*c/d,inner=w.s.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
+ for(let a=af-1;a+off<x.A.length&&a<at;a++){x.A[a+off].forEach((w0,i)=>{const w={w:w0.w,s:WS(w0)},m=/viewBox="([-\d. ]+)"/.exec(w.s);if(!m)return;const[p,q,c,d]=m[1].split(" ").map(Number),ww=H*c/d,inner=w.s.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
    add(ww,(X,Y)=>`<g class="wd" data-k="${sid}:${a+1}:${i+1}" data-w="${ESC(w.w)}"><rect x="${X.toFixed(1)}" y="${(Y-H*.95).toFixed(1)}" width="${ww.toFixed(1)}" height="${(H*1.25).toFixed(1)}" fill="transparent"/><svg x="${X.toFixed(1)}" y="${(Y-H*.8).toFixed(1)}" width="${ww.toFixed(1)}" height="${H}" viewBox="${m[1]}" overflow="visible">${inner}</svg></g>`)});
   const r=20;add(2*r,(X,Y)=>`<g class="ay"><circle cx="${(X+r).toFixed(1)}" cy="${(Y-H*.3).toFixed(1)}" r="${r}" fill="#fbf6e6" stroke="#c9a227" stroke-width="2.5"/><text x="${(X+r).toFixed(1)}" y="${(Y-H*.3+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="700" fill="#6b5a1e">${ar(a+1)}</text></g>`)}
  const out=[];lines.forEach((L,k)=>{if(!L.length)return;const minX=Math.min(...L.map(t=>t[0])),dx=minX/2,Y=LH*.85+k*LH;L.forEach(([X,ww,h])=>out.push(h(X-dx,Y)))});
@@ -2207,7 +2210,7 @@ function segLay(x,sid,af,at,W,LH){const H=66,G=16,off=x.B?1:0,lines=[[]];let xr=
  return W===330?svg:{svg,Ht}}
 {let rt=0,lw=innerWidth;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(Math.abs(innerWidth-lw)<40)return;lw=innerWidth;if(SGV&&NOW&&NOW.startsWith("sura")&&$("sura").classList.contains("learn"))segShow(SGV.sid,SGV.f,SGV.t,$("segT").textContent)},250)})}
 async function bigBuild(sid,af,at){if(af)return segBuild(sid,af,at);const x=await loadLad(sid),W=600,H=66,G=16,LH=104,off=x.B?1:0,out=[];let y=LH*.85,xr=W;
- const put=(w,k)=>{const m=/viewBox="([-\d. ]+)"/.exec(w.s);if(!m)return;const[a,b,c,d]=m[1].split(" ").map(Number),ww=H*c/d;
+ const put=(w0,k)=>{const w={w:w0.w,s:WS(w0)},m=/viewBox="([-\d. ]+)"/.exec(w.s);if(!m)return;const[a,b,c,d]=m[1].split(" ").map(Number),ww=H*c/d;
   if(xr-ww<0){xr=W;y+=LH}xr-=ww;const inner=w.s.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
   out.push(`<g class="wd" data-k="${k}" data-w="${ESC(w.w)}"><rect x="${xr.toFixed(1)}" y="${(y-H*.95).toFixed(1)}" width="${ww.toFixed(1)}" height="${(H*1.25).toFixed(1)}" fill="transparent"/><svg x="${xr.toFixed(1)}" y="${(y-H*.8).toFixed(1)}" width="${ww.toFixed(1)}" height="${H}" viewBox="${m[1]}" overflow="visible">${inner}</svg></g>`);xr-=G};
  for(let a=(af?af-1:0);a+off<x.A.length&&(!at||a<at);a++){x.A[a+off].forEach((w,i)=>put(w,`${sid}:${a+1}:${i+1}`));
@@ -2235,7 +2238,7 @@ function pgSpread(){const F=$("pgF");if(!F)return;F.hidden=true;F.innerHTML="";$
  const p=PG.bx[PG.i].p,q=p%2?p+1:p-1,k=PG.bx.findIndex(b=>b.p===q);
  if(k>=0){const{sv,gs,W,H}=PG,b=PG.bx[k],c=sv.cloneNode(false);c.setAttribute("viewBox",`0 ${b.y} ${W} ${H}`);c.style.overflow="hidden";c.removeAttribute("id");
   [...sv.childNodes].forEach(n=>c.appendChild(n.cloneNode(true)));const cg=[...c.querySelectorAll(".pgx")];cg.forEach((g,i)=>g.style.display=i===k?"":"none");c.querySelectorAll(".wd.on,.wd.play").forEach(g=>g.classList.remove("on","play"));F.appendChild(c)}
- else{const u=pgImgOf(q);if(!u||!pgTo(q))return;F.innerHTML=`<img src="${u}" alt="">`}
+ else{const u=pgImgOf(q),t=pgTo(q);if(!u||!t)return;F.innerHTML=`<img src="${u}" alt="">`;if(MQ&&t.s&&MGM[t.s]!==undefined){const k0=MQK(t.s);(svgs[k0]?Promise.resolve(svgs[k0]):fetch("s/"+k0+".svg").then(r=>r.text()).then(tx=>svgs[k0]=tx)).then(tx=>{const m=new RegExp('data-p="'+q+'"[^>]*><image href="([^"]+)"').exec(tx),im=F.querySelector("img");if(m&&im)im.src=m[1]}).catch(()=>{})}}
  F.dataset.d=q>p?1:-1;F.setAttribute("aria-label",`الصفحة ${ar(q)}، اضغط لتنتقل إليها`);
  if(p%2){$("pg").style.order="0";F.style.order="1"}else{$("pg").style.order="1";F.style.order="0"}
  F.hidden=false}
@@ -2583,5 +2586,6 @@ em.mr{font-style:normal;color:#b3261e}
 .mtRd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;background:#f8f5ec;border-radius:12px;padding:10px 14px}
 #mtSc{display:flex;flex-direction:column;gap:12px}
 </style>
+<style id="sprseg">.pgmid .sprSeg.dskB{height:36px;padding:3px;gap:2px;border:1px solid var(--line);border-radius:999px;background:#fff;align-items:center}.sprSeg button{height:28px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--ink,#1d2a22);font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.sprSeg button[aria-pressed="true"]{background:var(--g,#044f28);color:#fff;font-weight:700}</style>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(r=>{if(r.active)r.active.postMessage("warm")}).catch(()=>{})})</script></body>
 </html>
